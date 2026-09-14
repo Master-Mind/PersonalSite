@@ -21,9 +21,6 @@ export default function Footer() {
               LinkedIn
             </a>
           </li>
-          <li>
-            <a href="/contact">Contact</a>
-          </li>
         </ul>
       </div>
     </footer>

@@ -1,12 +1,16 @@
 import { defineConfig } from "vite";
-import { nitroV2Plugin as nitro } from "@solidjs/vite-plugin-nitro-2";
+import { nitro } from "nitro/vite";
 
 import { solidStart } from "@solidjs/start/config";
 
 export default defineConfig({
-  plugins: [solidStart(),
-    nitro({
-      preset: "cloudflare-module"
-    })
-  ]
+  plugins: [solidStart({ ssr: false }), nitro()],
+  nitro: {
+    preset: "cloudflare_pages",
+    exportConditions: ["worker"],
+    prerender: {
+      routes: ["/", "/blog", "/career", "/contact", "/projects"],
+      failOnError: true
+    }
+  }
 });

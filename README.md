@@ -1,4 +1,4 @@
-# portfolio-site
+# Personal Site
 
 Website for my portfolio and blog.
 

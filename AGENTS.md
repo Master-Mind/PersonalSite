@@ -2,7 +2,9 @@
 
 ## Tech Stack
 
-Solid Start hosted on Cloudflare Pages
+Solid Start static site hosted on Cloudflare Pages
+
+Work is generally done on a NixOS laptop
 
 ## Style
 
