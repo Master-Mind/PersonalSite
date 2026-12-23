@@ -1,0 +1,5 @@
+# Cloudflare puts its managed AI-crawler rules ahead of this file.
+User-agent: *
+Allow: /
+
+Sitemap: https://philiphollingsworth.com/sitemap.xml

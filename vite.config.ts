@@ -5,7 +5,7 @@ import { solidStart } from "@solidjs/start/config";
 import { resumeData } from "./scripts/resume-to-data.mjs";
 
 export default defineConfig({
-  plugins: [resumeData(), solidStart({ ssr: false }), nitro()],
+  plugins: [resumeData(), solidStart({ ssr: true }), nitro()],
   nitro: {
     preset: "cloudflare_pages",
     exportConditions: ["worker"],
@@ -13,7 +13,8 @@ export default defineConfig({
     // getRequestEvent() returns undefined. Run dev in Node instead.
     devServer: { runner: "node-worker" },
     prerender: {
-      routes: ["/", "/blog", "/career", "/contact", "/projects", "/slop", "/slop/slop-gunner"],
+      // "/404" renders the catch-all not-found route; prepare-static moves it to 404.html.
+      routes: ["/", "/blog", "/career", "/projects", "/slop", "/slop/slop-gunner", "/404"],
       failOnError: true
     }
   }

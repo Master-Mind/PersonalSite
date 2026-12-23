@@ -1,4 +1,4 @@
-import { Title } from "@solidjs/meta";
+import Seo from "~/lib/seo";
 import { For, Show } from "solid-js";
 import {
   education,
@@ -43,7 +43,11 @@ function CareerEntry(props: { entry: Entry }) {
 export default function Career() {
   return (
     <>
-      <Title>PH - Career</Title>
+      <Seo
+        title="Career | Philip Hollingsworth"
+        description="Experience, skills and education of Philip Hollingsworth, a tools and infrastructure engineer with a background in game development."
+        path="/career"
+      />
       <h1>Career</h1>
       <p class="career-headline">{headline.join(" · ")}</p>
       <p>{intro}</p>

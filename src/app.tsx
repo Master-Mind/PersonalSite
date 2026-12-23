@@ -5,6 +5,7 @@ import { Suspense } from "solid-js";
 import Header from "~/components/Header";
 import Footer from "~/components/Footer";
 import { ThemeProvider } from "~/lib/theme";
+import { SITE_NAME } from "~/lib/seo";
 import "./app.css";
 
 export default function App() {
@@ -13,7 +14,7 @@ export default function App() {
       root={props => (
         <ThemeProvider>
           <MetaProvider>
-            <Title>Philip Hollingsworth</Title>
+            <Title>{SITE_NAME}</Title>
             <div class="app-shell">
               <Header />
               <main class="site-main">

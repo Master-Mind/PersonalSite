@@ -1,4 +1,4 @@
-import { Title } from "@solidjs/meta";
+import Seo from "~/lib/seo";
 import { createSignal, onCleanup, onMount, Show } from "solid-js";
 
 export default function SlopGunner() {
@@ -31,7 +31,11 @@ export default function SlopGunner() {
 
   return (
     <>
-      <Title>PH - Slop Gunner</Title>
+      <Seo
+        title="Slop Gunner | Philip Hollingsworth"
+        description="Slop Gunner, a top-down arena shooter built with PixiJS. Shapes chase you. Shoot the shapes."
+        path="/slop/slop-gunner"
+      />
       <p>
         <a href="/slop">Slop</a>
       </p>
