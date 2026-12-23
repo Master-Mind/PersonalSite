@@ -23,4 +23,7 @@ await Promise.all(
   )
 );
 
+// Nitro writes a redirect to dist/_worker.js/wrangler.json, which was just removed.
+await rm(new URL("../.wrangler/deploy/config.json", import.meta.url), { force: true });
+
 console.log("Static Pages output ready in dist");
