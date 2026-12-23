@@ -16,5 +16,4 @@ Minimalist, but readable on all platforms
 
 1. Use worktrees branched from dev for each task unless otherwise specified.
 2. Make PRs to merge into dev. Let me know what the Cloudflare preview link is.
-2. Always use the caveman skill
 3. Never generate images, models, or audio files. If a task calls for such assets to be used, use basic geometric primatives or reuse creative commons assets instead.
