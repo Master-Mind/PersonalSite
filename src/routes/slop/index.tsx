@@ -1,11 +1,15 @@
-import { Title } from "@solidjs/meta";
+import Seo from "~/lib/seo";
 import { For } from "solid-js";
 import { slopDemos } from "~/data/slop";
 
 export default function Slop() {
   return (
     <>
-      <Title>PH - Slop</Title>
+      <Seo
+        title="Slop: agent-built demos | Philip Hollingsworth"
+        description="Demos built with agentic coding tools by Philip Hollingsworth, mostly generated and lightly steered."
+        path="/slop"
+      />
       <h1>Slop</h1>
       <p>
         Demos built with agentic coding tools. Mostly generated, lightly

@@ -1,4 +1,4 @@
-import { Title } from "@solidjs/meta";
+import Seo from "~/lib/seo";
 import { useSearchParams } from "@solidjs/router";
 import { For, Show } from "solid-js";
 
@@ -74,7 +74,15 @@ export default function Blog() {
 
   return (
     <>
-      <Title>{post() ? `PH - ${post()!.title}` : "PH - Blog"}</Title>
+      <Seo
+        title={post() ? `${post()!.title} | Philip Hollingsworth` : "Blog | Philip Hollingsworth"}
+        description={
+          post()
+            ? `${post()!.title}, a blog post by Philip Hollingsworth.`
+            : "Blog posts by Philip Hollingsworth."
+        }
+        path={post() ? `/blog?post=${post()!.slug}` : "/blog"}
+      />
       <Show
         when={post()}
         fallback={

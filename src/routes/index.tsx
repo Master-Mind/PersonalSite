@@ -1,9 +1,13 @@
-import { Title } from "@solidjs/meta";
+import Seo from "~/lib/seo";
 
 export default function Home() {
   return (
     <>
-      <Title>PH - Home</Title>
+      <Seo
+        title="Philip Hollingsworth | Programmer, writer and game dev"
+        description="Personal site of Philip Hollingsworth, a programmer, writer and hobbyist game developer, with his career, projects, blog and agent-built demos."
+        path="/"
+      />
       <h1>Philip Hollingsworth</h1>
       <p>
         Programmer, writer, and hobbyist game dev.

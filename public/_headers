@@ -1,0 +1,7 @@
+# Keep the pages.dev addresses out of search results; philiphollingsworth.com
+# is the one to index. Preview deployments already get this header from Pages.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
