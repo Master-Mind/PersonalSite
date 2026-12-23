@@ -8,6 +8,7 @@ const links = [
   { href: "/career", label: "Career" },
   { href: "/projects", label: "Projects" },
   { href: "/blog", label: "Blog" },
+  { href: "/slop", label: "Slop" },
 ];
 
 export default function Header() {

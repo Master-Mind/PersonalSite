@@ -6,7 +6,9 @@ const pages = [
   "blog/index.html",
   "career/index.html",
   "contact/index.html",
-  "projects/index.html"
+  "projects/index.html",
+  "slop/index.html",
+  "slop/slop-gunner/index.html"
 ];
 
 await Promise.all(pages.map(page => access(new URL(page, outputDirectory))));

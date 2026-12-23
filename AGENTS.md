@@ -4,7 +4,9 @@
 
 Solid Start static site hosted on Cloudflare Pages
 
-Work is generally done on a NixOS laptop
+Work is generally done on a NixOS laptop or in an agent cloud instance.
+
+Main branch gets deployed with manual approval. All other branches get automatic preview deployments.
 
 ## Style
 
@@ -12,6 +14,7 @@ Minimalist, but readable on all platforms
 
 ## Rules
 
-1. Don't commit or submit PRs. Let me manage source control manually
+1. Use worktrees branched from dev for each task unless otherwise specified.
+2. Make PRs to merge into dev. Let me know what the Cloudflare preview link is.
 2. Always use the caveman skill
-3. Never submit anything to Cloudflare. Let me handle uploads manually
+3. Never generate images, models, or audio files. If a task calls for such assets to be used, use basic geometric primatives or reuse creative commons assets instead.
