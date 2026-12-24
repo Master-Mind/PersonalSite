@@ -2,9 +2,11 @@
 	"name": "example-basic",
 	"type": "module",
 	"scripts": {
-		"dev": "vite dev",
+		"dev": "node scripts/assets.mjs pull --lenient && vite dev",
 		"resume": "node scripts/resume-to-data.mjs",
-		"build": "vite build && node scripts/prepare-static.mjs",
+		"assets:pull": "node scripts/assets.mjs pull",
+		"assets:push": "node scripts/assets.mjs push",
+		"build": "node scripts/assets.mjs pull && vite build && node scripts/prepare-static.mjs",
 		"start": "vite start",
 		"preview": "npm run build && wrangler pages dev dist",
 		"deploy": "npm run build && wrangler pages deploy dist",
@@ -24,6 +26,7 @@
 		"node": ">=22"
 	},
 	"devDependencies": {
+		"aws4fetch": "^1.0.20",
 		"miniflare": "^5.20261217.1",
 		"wrangler": "^4.105.0"
 	},

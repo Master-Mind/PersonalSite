@@ -1,0 +1,12 @@
+{
+  "2-slop-2-gunner/rust/game.js": {
+    "sha256": "a9a508bdf9101a1589c8de676f23b288e99dcf6771db7b599a060c20721a7fed",
+    "size": 103810,
+    "build": "f20a59bb991bfa85"
+  },
+  "2-slop-2-gunner/rust/game_bg.wasm": {
+    "sha256": "000b01c28675f710b557c5ec4c48b5fece8e2d98e2645b2646434d64c06a68eb",
+    "size": 22524957,
+    "build": "f20a59bb991bfa85"
+  }
+}

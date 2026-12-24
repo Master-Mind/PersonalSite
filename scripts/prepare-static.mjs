@@ -1,4 +1,5 @@
-import { access, copyFile, rm, writeFile } from "node:fs/promises";
+import { access, appendFile, copyFile, rm, writeFile } from "node:fs/promises";
+import { largeFiles } from "./assets.mjs";
 
 const SITE_URL = "https://philiphollingsworth.com";
 const outputDirectory = new URL("../dist/", import.meta.url);
@@ -30,6 +31,12 @@ await Promise.all(
     rm(new URL(path, outputDirectory), { recursive: true, force: true })
   )
 );
+
+// Pages refuses files over 25 MiB, so those are sent from R2 instead.
+for (const { path, url } of await largeFiles()) {
+  await rm(new URL(`assets/${path}`, outputDirectory), { force: true });
+  await appendFile(new URL("_redirects", outputDirectory), `\n/assets/${encodeURI(path)} ${url} 302\n`);
+}
 
 // Nitro writes a redirect to dist/_worker.js/wrangler.json, which was just removed.
 await rm(new URL("../.wrangler/deploy/config.json", import.meta.url), { force: true });

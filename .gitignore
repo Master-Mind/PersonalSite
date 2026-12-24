@@ -10,6 +10,10 @@ app.config.timestamp_*.js
 .env
 .env*.local
 
+# Pulled from R2. See "Assets" in README.md
+/public/assets
+.assets-synced.json
+
 # dependencies
 /node_modules
 
