@@ -1,7 +1,8 @@
 import type { Tuning } from "./config";
 
-// How each setting in tuning.json appears in the tuning panel. The types make
-// the build of this list fail if a setting is added there but not here.
+// How each setting in tuning.json appears in the tuning panel. If one is added
+// there but not here, the editor's type checking marks it (the site build
+// doesn't check types) and the panel leaves it out.
 
 export interface Field {
   label: string;
