@@ -4,14 +4,15 @@
 // fixed amount of memory: enemies very far apart can share a cell, and the
 // distance check that every caller does anyway rules them out.
 
-export const CELL = 12;
 const BITS = 8;
-const SIZE = 1 << BITS;
-const MASK = SIZE - 1;
+const CELLS = 1 << BITS;
+const MASK = CELLS - 1;
 
 export class WrapGrid {
+  /** Width of a cell. Set on rebuild, a little wider than enemies push apart to. */
+  size = 12;
   /** First enemy in each cell, or -1. */
-  readonly head = new Int32Array(SIZE * SIZE).fill(-1);
+  readonly head = new Int32Array(CELLS * CELLS).fill(-1);
   /** Next enemy in the same cell, or -1. */
   readonly next: Int32Array;
   /** Cell each enemy was filed under. */
@@ -27,12 +28,15 @@ export class WrapGrid {
     return (cx & MASK) | ((cy & MASK) << BITS);
   }
 
-  rebuild(x: Float32Array, y: Float32Array, count: number) {
+  /** Files every enemy. `spacing` is the distance that `separate` will use. */
+  rebuild(x: Float32Array, y: Float32Array, count: number, spacing: number) {
+    // Pairs are only looked for in touching cells, so cells can't be smaller.
+    const size = (this.size = Math.max(8, spacing + 1));
     const { head, next, cellOf } = this;
     head.fill(-1);
     for (let i = 0; i < count; i++) {
       const c =
-        (Math.floor(x[i] / CELL) & MASK) | ((Math.floor(y[i] / CELL) & MASK) << BITS);
+        (Math.floor(x[i] / size) & MASK) | ((Math.floor(y[i] / size) & MASK) << BITS);
       cellOf[i] = c;
       next[i] = head[c];
       head[c] = i;

@@ -1,18 +1,20 @@
 import {
-  BASE_RATE,
-  BULLET,
+  BULLET_RADIUS,
   ENEMY,
+  GUN,
   MAX_ENEMIES,
   MISSILE,
   MORTAR,
   PICKUP,
+  PICKUP_RADIUS,
   PLAYER,
-  RATE_PER_LEVEL,
+  PLAYER_RADIUS,
+  WEAPON,
   WEAPONS,
   type Blast,
   type WeaponId,
 } from "./config";
-import { CELL, WrapGrid } from "./grid";
+import { WrapGrid } from "./grid";
 
 // All game rules live here, on a flat plane: x is screen right, y is "into"
 // the screen, and z (height) only matters for things in the air. Nothing in
@@ -118,7 +120,11 @@ export class World {
   aimY = 0;
 
   // Weapons: level 0 means not found yet.
-  readonly level: Record<WeaponId, number> = { gun: 1, mortar: 0, missile: 0 };
+  readonly level: Record<WeaponId, number> = {
+    gun: GUN.startLevel,
+    mortar: MORTAR.startLevel,
+    missile: MISSILE.startLevel,
+  };
   private readonly cooldown: Record<WeaponId, number> = { gun: 0, mortar: 0, missile: 0 };
 
   // Enemies, one slot per enemy across these arrays. Dead ones are swept out
@@ -197,7 +203,7 @@ export class World {
     this.aimY = input.aimY;
     this.movePlayer(dt, input);
     this.moveEnemies(dt);
-    this.grid.rebuild(this.ex, this.ey, this.count);
+    this.grid.rebuild(this.ex, this.ey, this.count, ENEMY.spacing);
     this.grid.separate(this.ex, this.ey, this.count, ENEMY.spacing, 0.4);
     this.fireWeapons(dt, input.fire);
     this.moveBullets(dt);
@@ -252,9 +258,10 @@ export class World {
   edgePoint(view: View, depth: number): [number, number] {
     const r = this.random;
     // The extra room at the near edge hides the full height of a sprite.
-    const w = view.halfW + 20 + r() * depth;
-    const far = view.halfD + 20 + r() * depth;
-    const near = view.halfD + 50 + r() * depth;
+    const margin = 2 + ENEMY.radius * 2;
+    const w = view.halfW + margin + r() * depth;
+    const far = view.halfD + margin + r() * depth;
+    const near = view.halfD + 5 + ENEMY.radius * 5 + r() * depth;
     const t = r() * (4 * w + 2 * (far + near));
     if (t < 2 * w) return [this.px - w + t, this.py + far];
     if (t < 4 * w) return [this.px - w + (t - 2 * w), this.py - near];
@@ -275,7 +282,7 @@ export class World {
 
   private moveEnemies(dt: number) {
     const { ex, ey, etilt, eflash, eseed, px, py, count } = this;
-    const touch = PLAYER.radius + ENEMY.radius;
+    const touch = PLAYER_RADIUS + ENEMY.radius;
     // Stop a little inside touching distance, so contact keeps registering.
     const block = touch - 3;
     const recover = dt / ENEMY.recover;
@@ -332,7 +339,7 @@ export class World {
 
   fireRate(weapon: WeaponId) {
     const level = this.level[weapon];
-    return level === 0 ? 0 : BASE_RATE[weapon] * (1 + RATE_PER_LEVEL * (level - 1));
+    return level === 0 ? 0 : WEAPON[weapon].rate * (1 + PICKUP.rateBonus * (level - 1));
   }
 
   private fireWeapons(dt: number, firing: boolean) {
@@ -356,15 +363,15 @@ export class World {
     if (this.bullets >= MAX_BULLETS) return;
     const angle =
       Math.atan2(this.aimY - this.py, this.aimX - this.px) +
-      (this.random() - 0.5) * BULLET.spread;
+      (this.random() - 0.5) * GUN.spread;
     const c = Math.cos(angle);
     const s = Math.sin(angle);
     const i = this.bullets++;
     this.bx[i] = this.px + c * 6;
     this.by[i] = this.py + s * 6;
-    this.bvx[i] = c * BULLET.speed;
-    this.bvy[i] = s * BULLET.speed;
-    this.blife[i] = BULLET.life;
+    this.bvx[i] = c * GUN.speed;
+    this.bvy[i] = s * GUN.speed;
+    this.blife[i] = GUN.life;
   }
 
   private launchShell() {
@@ -375,7 +382,7 @@ export class World {
       x1: this.aimX,
       y1: this.aimY,
       age: 0,
-      flight: MORTAR.flightBase + d * MORTAR.flightPerUnit,
+      flight: MORTAR.launchTime + d / MORTAR.speed,
       arc: MORTAR.arcBase + d * MORTAR.arcPerUnit,
       x: this.px,
       y: this.py,
@@ -401,10 +408,10 @@ export class World {
     for (let i = this.bullets - 1; i >= 0; i--) {
       const nx = bx[i] + bvx[i] * dt;
       const ny = by[i] + bvy[i] * dt;
-      const hit = this.firstHit(bx[i], by[i], nx, ny, ENEMY.radius + BULLET.radius);
+      const hit = this.firstHit(bx[i], by[i], nx, ny, ENEMY.radius + BULLET_RADIUS);
       blife[i] -= dt;
       if (hit !== -1) {
-        ehp[hit] -= BULLET.damage;
+        ehp[hit] -= GUN.damage;
         eflash[hit] = 1;
         if (ehp[hit] <= 0) {
           this.killed();
@@ -436,10 +443,10 @@ export class World {
     const a = dx * dx + dy * dy || 1e-9;
     // Enemies can be nudged slightly out of the cell they were filed under.
     const pad = r + ENEMY.spacing / 2;
-    const cx0 = Math.floor((Math.min(x0, x1) - pad) / CELL);
-    const cx1 = Math.floor((Math.max(x0, x1) + pad) / CELL);
-    const cy0 = Math.floor((Math.min(y0, y1) - pad) / CELL);
-    const cy1 = Math.floor((Math.max(y0, y1) + pad) / CELL);
+    const cx0 = Math.floor((Math.min(x0, x1) - pad) / grid.size);
+    const cx1 = Math.floor((Math.max(x0, x1) + pad) / grid.size);
+    const cy0 = Math.floor((Math.min(y0, y1) - pad) / grid.size);
+    const cy1 = Math.floor((Math.max(y0, y1) + pad) / grid.size);
     let best = -1;
     let bestT = Infinity;
     for (let cy = cy0; cy <= cy1; cy++) {
@@ -476,7 +483,7 @@ export class World {
       s.y = s.y0 + (s.y1 - s.y0) * t;
       s.z = MUZZLE_Z * (1 - t) + 4 * s.arc * t * (1 - t);
       if (t < 1) return true;
-      this.explode(s.x, s.y, MORTAR.blast);
+      this.explode(s.x, s.y, MORTAR);
       return false;
     });
   }
@@ -512,7 +519,7 @@ export class World {
       const landed = d <= stride + 1 && m.age > 0.2;
       const hit = low && this.firstHit(x0, y0, m.x, m.y, ENEMY.radius + 4) !== -1;
       if (!landed && !hit && m.age < MISSILE.life) return true;
-      this.explode(m.x, m.y, MISSILE.blast);
+      this.explode(m.x, m.y, MISSILE);
       return false;
     });
   }
@@ -522,10 +529,10 @@ export class World {
   explode(x: number, y: number, blast: Blast) {
     const { ex, ey, ehp, etilt, eflash, grid } = this;
     const pad = blast.outer + ENEMY.spacing / 2;
-    const cx0 = Math.floor((x - pad) / CELL);
-    const cx1 = Math.floor((x + pad) / CELL);
-    const cy0 = Math.floor((y - pad) / CELL);
-    const cy1 = Math.floor((y + pad) / CELL);
+    const cx0 = Math.floor((x - pad) / grid.size);
+    const cx1 = Math.floor((x + pad) / grid.size);
+    const cy0 = Math.floor((y - pad) / grid.size);
+    const cy1 = Math.floor((y + pad) / grid.size);
     for (let cy = cy0; cy <= cy1; cy++) {
       for (let cx = cx0; cx <= cx1; cx++) {
         for (let i = grid.head[grid.cell(cx, cy)]; i !== -1; i = grid.next[i]) {
@@ -690,7 +697,7 @@ export class World {
       }
     }
 
-    const reach = PLAYER.radius + PICKUP.radius;
+    const reach = PLAYER_RADIUS + PICKUP_RADIUS;
     const farX = view.halfW * 2.5;
     const farY = view.halfD * 2.5;
     this.pickups = this.pickups.filter(p => {
