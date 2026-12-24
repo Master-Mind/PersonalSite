@@ -14,4 +14,11 @@ export const slopDemos: SlopDemo[] = [
       "Top-down 2D arena shooter. Survive waves of geometric slop for as long as you can.",
     tags: ["PixiJS", "Game"],
   },
+  {
+    slug: "2-slop-2-gunner",
+    title: "2 Slop 2 Gunner",
+    description:
+      "Isometric 3D shooter with as many enemies on screen as possible, plus a benchmark mode that finds out how many that is.",
+    tags: ["Babylon.js", "Game"],
+  },
 ];

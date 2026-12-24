@@ -5,7 +5,7 @@ const outputDirectory = new URL("../dist/", import.meta.url);
 
 // Site paths that are prerendered and listed in the sitemap. Keep in step with
 // prerender.routes in vite.config.ts.
-const routes = ["/", "/blog/", "/career/", "/projects/", "/slop/", "/slop/slop-gunner/"];
+const routes = ["/", "/blog/", "/career/", "/projects/", "/slop/", "/slop/slop-gunner/", "/slop/2-slop-2-gunner/"];
 const pages = routes.map(route => `${route.slice(1)}index.html`);
 
 await Promise.all(pages.map(page => access(new URL(page, outputDirectory))));

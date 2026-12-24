@@ -14,7 +14,7 @@ export default defineConfig({
     devServer: { runner: "node-worker" },
     prerender: {
       // "/404" renders the catch-all not-found route; prepare-static moves it to 404.html.
-      routes: ["/", "/blog", "/career", "/projects", "/slop", "/slop/slop-gunner", "/404"],
+      routes: ["/", "/blog", "/career", "/projects", "/slop", "/slop/slop-gunner", "/slop/2-slop-2-gunner", "/404"],
       failOnError: true
     }
   }
