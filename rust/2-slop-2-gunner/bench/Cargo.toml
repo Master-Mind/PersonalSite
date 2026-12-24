@@ -1,0 +1,12 @@
+[package]
+name = "slop-bench"
+description = "Times the rules of 2 Slop 2 Gunner without drawing anything"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+slop-rules = { path = "../rules" }

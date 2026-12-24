@@ -18,7 +18,7 @@ export const slopDemos: SlopDemo[] = [
     slug: "2-slop-2-gunner",
     title: "2 Slop 2 Gunner",
     description:
-      "Isometric 3D shooter with as many enemies on screen as possible, plus a benchmark mode that finds out how many that is.",
-    tags: ["Babylon.js", "Game"],
+      "Isometric 3D shooter with as many enemies on screen as possible, in JavaScript and in Rust, plus a benchmark mode to compare them.",
+    tags: ["Babylon.js", "Rust", "Bevy", "Game"],
   },
 ];

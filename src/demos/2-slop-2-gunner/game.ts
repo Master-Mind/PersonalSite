@@ -3,6 +3,7 @@ import { BENCHMARK, PLAYER, WEAPON_NAMES, WEAPONS } from "./config";
 import "./hud.css";
 import { Benchmark, FpsMeter, Waves, type BenchmarkResult } from "./modes";
 import { Renderer } from "./render";
+import type { BenchmarkReport } from "./results";
 import { mountTuner } from "./tuner";
 import { anyChanged, loadSaved } from "./tuning-store";
 import { World, type Input } from "./world";
@@ -44,10 +45,14 @@ function el<K extends keyof HTMLElementTagNameMap>(
 const whole = (n: number) => Math.round(n).toLocaleString("en-US");
 
 /**
- * Mounts 2 Slop 2 Gunner into `host` and its tuning panel into `panelHost`.
- * Returns a cleanup function.
+ * Mounts the JavaScript version of 2 Slop 2 Gunner into `host` and its tuning
+ * panel into `panelHost`. Returns a cleanup function.
  */
-export function mountTwoSlopTwoGunner(host: HTMLElement, panelHost: HTMLElement): () => void {
+export function mountTwoSlopTwoGunner(
+  host: HTMLElement,
+  panelHost: HTMLElement,
+  onBenchmark: (report: BenchmarkReport) => void,
+): () => void {
   loadSaved();
   const root = el("div", "s2g", host);
   const canvas = el("canvas", "s2g-canvas", root);
@@ -203,14 +208,28 @@ export function mountTwoSlopTwoGunner(host: HTMLElement, panelHost: HTMLElement)
 
   function benchmarkDone(result: BenchmarkResult) {
     screen = "over";
+    onBenchmark({
+      total: result.total,
+      onScreen: result.onScreen,
+      rulesMs: stepMs,
+      drawingMs: drawMs,
+      width: renderer.pixelWidth,
+      height: renderer.pixelHeight,
+      tuned,
+    });
+    const tooSlow = result.total === 0;
     showOverlay(
-      `${whole(result.total)} enemies`,
+      tooSlow ? "Too slow" : `${whole(result.total)} enemies`,
       [
-        result.full
-          ? `That is the limit, and it was still running at ${Math.round(fps ?? 0)} FPS.`
-          : `Most at once before dropping below ${BENCHMARK.minFps} FPS.`,
-        `${whole(result.onScreen)} of them on screen at the peak`,
-        `Last frames: ${stepMs.toFixed(1)} ms game logic, ${drawMs.toFixed(1)} ms sending to the GPU`,
+        ...(tooSlow
+          ? [`This device never reached ${BENCHMARK.minFps} FPS.`]
+          : [
+              result.full
+                ? `That is the limit, and it was still running at ${Math.round(fps ?? 0)} FPS.`
+                : `Most at once before dropping below ${BENCHMARK.minFps} FPS.`,
+              `${whole(result.onScreen)} of them on screen at the peak`,
+            ]),
+        `Last frames: ${stepMs.toFixed(1)} ms game logic, ${drawMs.toFixed(1)} ms engine and drawing`,
         `${renderer.pixelWidth} × ${renderer.pixelHeight} pixels`,
         ...(tuned ? ["Run with changed settings"] : []),
       ],

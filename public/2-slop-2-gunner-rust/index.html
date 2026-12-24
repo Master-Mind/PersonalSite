@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>2 Slop 2 Gunner, Rust version</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #111114;
+        color: #ededed;
+        font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #game {
+        display: block;
+        width: 100%;
+        height: 100%;
+        outline: none;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      #status {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        padding: 1rem;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: #a0a0a0;
+      }
+      #fullscreen {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        padding: 0.3rem 0.6rem;
+        font: inherit;
+        font-size: 12px;
+        color: #ededed;
+        background: #1c1c22;
+        border: 1px solid #55555f;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" tabindex="0" aria-label="2 Slop 2 Gunner game"></canvas>
+    <p id="status">Loading…</p>
+    <button id="fullscreen" type="button" hidden>Full screen</button>
+
+    <!--
+      Hosts the Rust version of 2 Slop 2 Gunner. The game page puts this in an
+      iframe, because a running Bevy app can't be stopped: removing the iframe is
+      the only way to end it. The compiled game comes from rust/2-slop-2-gunner.
+      See the README there.
+    -->
+    <script type="module">
+      const GAME = "/assets/2-slop-2-gunner/rust";
+      const status = document.getElementById("status");
+      const canvas = document.getElementById("game");
+      const BEST_KEY = "2-slop-2-gunner-best-wave";
+
+      const tellPage = message => {
+        if (parent !== window) parent.postMessage(message, location.origin);
+      };
+
+      // Draw at no more than 2x, like the JavaScript version. Phones have up to
+      // 3x screens, and drawing more than twice the pixels would make the
+      // benchmarks impossible to compare. The game's window library reads these
+      // two, and falls back to the first when the second is missing.
+      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      Object.defineProperty(window, "devicePixelRatio", { get: () => scale });
+      delete ResizeObserverEntry.prototype.devicePixelContentBoxSize;
+
+      // What the game asks of the page. See game/src/outside.rs.
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.slopPage = {
+        bestWave() {
+          try {
+            return Number(localStorage.getItem(BEST_KEY)) || 0;
+          } catch {
+            return 0;
+          }
+        },
+        saveBestWave(wave) {
+          try {
+            localStorage.setItem(BEST_KEY, String(wave));
+          } catch {
+            /* storage unavailable */
+          }
+        },
+        reducedMotion: () => calm,
+        benchmarkDone(total, onScreen, rulesMs, drawingMs, width, height, tuned) {
+          const result = { total, onScreen, rulesMs, drawingMs, width, height, tuned };
+          tellPage({ type: "slop-benchmark", result });
+        },
+      };
+
+      /** The compiled game, showing progress while it downloads. */
+      async function download() {
+        const response = await fetch(`${GAME}/game_bg.wasm`);
+        if (!response.ok) throw new Error(`Download failed (${response.status})`);
+        const reader = response.body.getReader();
+        const chunks = [];
+        let size = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          size += value.length;
+          status.textContent = `Loading… ${(size / 1e6).toFixed(1)} MB`;
+        }
+        status.textContent = "Starting…";
+        return new Blob(chunks).arrayBuffer();
+      }
+
+      async function start() {
+        if (!document.createElement("canvas").getContext("webgl2")) {
+          throw new Error("WebGL is unavailable");
+        }
+        const [game, bytes] = await Promise.all([import(`${GAME}/game.js`), download()]);
+        try {
+          await game.default({ module_or_path: bytes });
+        } catch (error) {
+          // The window library leaves its setup function by throwing this.
+          if (!String(error).includes("exceptions for control flow")) throw error;
+        }
+        status.hidden = true;
+
+        window.addEventListener("message", ({ origin, data }) => {
+          if (origin !== location.origin) return;
+          if (data?.type === "slop-tuning") game.set_tuning(data.json, data.changed);
+          if (data?.type === "slop-pause") game.pause();
+        });
+        document.addEventListener("visibilitychange", () => document.hidden && game.hidden());
+        canvas.addEventListener("contextmenu", event => event.preventDefault());
+        canvas.focus({ preventScroll: true });
+
+        const button = document.getElementById("fullscreen");
+        // iPhones can't put part of a page in full screen.
+        button.hidden = !document.fullscreenEnabled;
+        button.addEventListener("click", () => {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else document.documentElement.requestFullscreen().catch(() => {});
+          canvas.focus({ preventScroll: true });
+        });
+        document.addEventListener("fullscreenchange", () => {
+          button.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
+        });
+        tellPage({ type: "slop-ready" });
+      }
+
+      start().catch(error => {
+        console.error(error);
+        status.textContent = `Could not start the game. ${error.message}`;
+      });
+    </script>
+  </body>
+</html>

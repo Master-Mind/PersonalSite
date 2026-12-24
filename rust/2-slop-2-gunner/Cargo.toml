@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = ["rules", "game", "bench"]
+# So that `cargo run` means the game.
+default-members = ["game"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[profile.release]
+# "fat" needs over 8 GB of memory to link Bevy.
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+
+# The web build. Bevy is built for size, since people have to download it. The
+# rules run for every enemy on every frame, so they are built for speed.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+strip = "debuginfo"
+
+[profile.web.package.slop-rules]
+opt-level = 3

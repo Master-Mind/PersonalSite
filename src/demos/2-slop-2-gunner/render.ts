@@ -162,7 +162,9 @@ export class Renderer {
   private readonly calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
-    this.engine = new Engine(canvas, true, {
+    // No antialiasing: sprites and shadows are cut out pixel by pixel, which it
+    // doesn't smooth, so it would only slow things down.
+    this.engine = new Engine(canvas, false, {
       stencil: false,
       powerPreference: "high-performance",
     });
