@@ -3,6 +3,7 @@ import { createSignal, onCleanup, onMount, Show } from "solid-js";
 
 export default function TwoSlopTwoGunner() {
   let host!: HTMLDivElement;
+  let panelHost!: HTMLDivElement;
   const [loading, setLoading] = createSignal(true);
   const [error, setError] = createSignal("");
 
@@ -13,7 +14,7 @@ export default function TwoSlopTwoGunner() {
     // Lazy-load so Babylon.js only ships on this page.
     import("~/demos/2-slop-2-gunner/game")
       .then(({ mountTwoSlopTwoGunner }) => {
-        if (!disposed) destroy = mountTwoSlopTwoGunner(host);
+        if (!disposed) destroy = mountTwoSlopTwoGunner(host, panelHost);
       })
       .catch(err => {
         console.error(err);
@@ -51,6 +52,7 @@ export default function TwoSlopTwoGunner() {
           <p class="slop-status">{error()}</p>
         </Show>
       </div>
+      <div ref={panelHost} />
     </>
   );
 }

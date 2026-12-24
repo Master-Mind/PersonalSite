@@ -3,9 +3,10 @@ import { nitro } from "nitro/vite";
 
 import { solidStart } from "@solidjs/start/config";
 import { resumeData } from "./scripts/resume-to-data.mjs";
+import { tuningFile } from "./scripts/tuning-file.mjs";
 
 export default defineConfig({
-  plugins: [resumeData(), solidStart({ ssr: true }), nitro()],
+  plugins: [resumeData(), tuningFile(), solidStart({ ssr: true }), nitro()],
   nitro: {
     preset: "cloudflare_pages",
     exportConditions: ["worker"],

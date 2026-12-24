@@ -3,6 +3,8 @@ import { BENCHMARK, PLAYER, WEAPON_NAMES, WEAPONS } from "./config";
 import "./hud.css";
 import { Benchmark, FpsMeter, Waves, type BenchmarkResult } from "./modes";
 import { Renderer } from "./render";
+import { mountTuner } from "./tuner";
+import { anyChanged, loadSaved } from "./tuning-store";
 import { World, type Input } from "./world";
 
 const BEST_KEY = "2-slop-2-gunner-best-wave";
@@ -41,8 +43,12 @@ function el<K extends keyof HTMLElementTagNameMap>(
 
 const whole = (n: number) => Math.round(n).toLocaleString("en-US");
 
-/** Mounts 2 Slop 2 Gunner into `host`. Returns a cleanup function. */
-export function mountTwoSlopTwoGunner(host: HTMLElement): () => void {
+/**
+ * Mounts 2 Slop 2 Gunner into `host` and its tuning panel into `panelHost`.
+ * Returns a cleanup function.
+ */
+export function mountTwoSlopTwoGunner(host: HTMLElement, panelHost: HTMLElement): () => void {
+  loadSaved();
   const root = el("div", "s2g", host);
   const canvas = el("canvas", "s2g-canvas", root);
   let renderer: Renderer;
@@ -90,6 +96,8 @@ export function mountTwoSlopTwoGunner(host: HTMLElement): () => void {
   let waves = new Waves();
   let bench = new Benchmark();
   let bot = new AutoPlayer();
+  /** Settings differed from the checked-in ones at some point in this run. */
+  let tuned = false;
   const meter = new FpsMeter();
   let fps: number | null = null;
   let stepMs = 0;
@@ -134,6 +142,7 @@ export function mountTwoSlopTwoGunner(host: HTMLElement): () => void {
     waves = new Waves();
     bench = new Benchmark();
     bot = new AutoPlayer();
+    tuned = anyChanged();
     clearInput();
     hud.hidden = false;
     health.hidden = mode === "benchmark";
@@ -177,11 +186,14 @@ export function mountTwoSlopTwoGunner(host: HTMLElement): () => void {
   function gameOver() {
     screen = "over";
     clearInput();
-    const best = Math.max(readBest(), waves.wave);
+    const best = Math.max(readBest(), tuned ? 0 : waves.wave);
     writeBest(best);
     showOverlay(
       "Slopped",
-      [`Wave ${waves.wave}, ${whole(world.kills)} kills`, `Best: wave ${best}`],
+      [
+        `Wave ${waves.wave}, ${whole(world.kills)} kills`,
+        tuned ? "Changed settings, so this doesn't count as a best." : `Best: wave ${best}`,
+      ],
       [
         ["Play again", () => start("waves")],
         ["Menu", showMenu],
@@ -200,6 +212,7 @@ export function mountTwoSlopTwoGunner(host: HTMLElement): () => void {
         `${whole(result.onScreen)} of them on screen at the peak`,
         `Last frames: ${stepMs.toFixed(1)} ms game logic, ${drawMs.toFixed(1)} ms sending to the GPU`,
         `${renderer.pixelWidth} × ${renderer.pixelHeight} pixels`,
+        ...(tuned ? ["Run with changed settings"] : []),
       ],
       [
         ["Run again", () => start("benchmark")],
@@ -299,7 +312,7 @@ export function mountTwoSlopTwoGunner(host: HTMLElement): () => void {
         ? `${rate} FPS   ${whole(world.count)} enemies   ${whole(renderer.enemiesOnScreen)} on screen`
         : `Wave ${waves.wave}   ${whole(world.count)} enemies   ${whole(world.kills)} kills   ${rate} FPS`,
     );
-    healthFill.style.width = `${(world.hp / PLAYER.hp) * 100}%`;
+    healthFill.style.width = `${Math.min(1, world.hp / PLAYER.hp) * 100}%`;
     setText(
       weapons,
       WEAPONS.filter(w => world.level[w] > 0)
@@ -419,11 +432,20 @@ export function mountTwoSlopTwoGunner(host: HTMLElement): () => void {
   });
   resizer.observe(canvas);
 
+  const unmountTuner = mountTuner(
+    panelHost,
+    // Nobody can play and drag sliders at once. The benchmark plays itself, so
+    // it keeps running and shows changes live.
+    () => mode === "waves" && pause(),
+    () => (tuned ||= anyChanged()),
+  );
+
   showMenu();
   renderer.engine.runRenderLoop(frame);
 
   return () => {
     listeners.abort();
+    unmountTuner();
     resizer.disconnect();
     renderer.dispose();
     root.remove();

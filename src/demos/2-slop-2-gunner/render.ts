@@ -10,7 +10,7 @@ import { Vector2, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
 import { Scene } from "@babylonjs/core/scene";
-import { ENEMY, type WeaponId } from "./config";
+import { ENEMY, MISSILE, type WeaponId } from "./config";
 import { CELL_PX, COLUMNS, drawSheet, FRAME, ROWS } from "./sprites";
 import { CHUNK, FLASH_TIME, MUZZLE_Z, SMOKE, type View, type World } from "./world";
 
@@ -381,8 +381,8 @@ export class Renderer {
 
     // Enemies
     const { ex, ey, etilt, eflash, eseed, count } = world;
-    const marginX = 24;
-    const marginY = 48;
+    const marginX = 2 + ENEMY.radius * 2;
+    const marginY = 5 + ENEMY.radius * 5;
     let onScreen = 0;
     for (let i = 0; i < count; i++) {
       const x = ex[i] - px;
@@ -458,8 +458,8 @@ export class Renderer {
     }
 
     for (const m of world.missiles) {
-      const vx = Math.cos(m.heading) * 330;
-      const vy = Math.sin(m.heading) * 330 * SIN + m.vz * COS;
+      const vx = Math.cos(m.heading) * MISSILE.speed;
+      const vy = Math.sin(m.heading) * MISSILE.speed * SIN + m.vz * COS;
       this.add(m.x - px, m.z, m.y - py, 22, Math.atan2(vy, vx), 1, FRAME.missile, 0);
     }
 

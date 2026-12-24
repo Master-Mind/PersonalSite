@@ -1,0 +1,135 @@
+.tuner {
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.tuner-summary,
+.tuner-group-title {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tuner-summary {
+  padding: 0.7rem 1rem;
+}
+
+.tuner-body {
+  padding: 0 1rem 0.5rem;
+}
+
+.tuner-note {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.tuner-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.tuner-button,
+.tuner-undo {
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tuner-button {
+  padding: 0.35rem 0.8rem;
+}
+
+.tuner-button:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.tuner-undo {
+  padding: 0 0.5rem;
+  font-size: 0.8rem;
+}
+
+.tuner-undo[hidden] {
+  display: inline-block;
+  visibility: hidden;
+}
+
+.tuner-status {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.tuner-group {
+  border-top: 1px solid var(--border);
+}
+
+.tuner-group-title {
+  padding: 0.6rem 0;
+}
+
+.tuner-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.9rem 2rem;
+  padding: 0.25rem 0 1rem;
+}
+
+.tuner-fields > .tuner-note {
+  grid-column: 1 / -1;
+  max-width: none;
+  margin: 0;
+}
+
+.tuner-field {
+  display: grid;
+  grid-template-columns: 1fr auto 5.5rem 3rem;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.9rem;
+}
+
+.tuner-label {
+  line-height: 1.25;
+}
+
+.tuner-number {
+  width: 100%;
+  padding: 0.2rem 0.4rem;
+  /* Below 16px, iPhones zoom the page when the field is tapped. */
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.tuner-unit {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.tuner-slider {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  height: 1.5rem;
+  accent-color: var(--accent);
+}
+
+/* On phones the game stays in view while the settings scroll under it. It has
+   to cover the site header, which is sticky too and fills a third of the screen. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .slop-stage:has(+ div > .tuner[open]) {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+}

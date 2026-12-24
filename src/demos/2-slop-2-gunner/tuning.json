@@ -1,0 +1,61 @@
+{
+  "waves": {
+    "first": 100,
+    "growth": 1.4,
+    "seconds": 20,
+    "spawnShare": 0.6,
+    "clearDelay": 2
+  },
+  "enemy": {
+    "speed": 52,
+    "hp": 20,
+    "touchDamage": 5,
+    "radius": 9,
+    "spacing": 11,
+    "recover": 2.5
+  },
+  "player": {
+    "speed": 190,
+    "hp": 100,
+    "invuln": 0.5
+  },
+  "pickups": {
+    "first": 2.5,
+    "every": 5,
+    "max": 6,
+    "rateBonus": 0.35
+  },
+  "gun": {
+    "startLevel": 1,
+    "rate": 10,
+    "damage": 10,
+    "speed": 900,
+    "life": 1.1,
+    "spread": 0.07
+  },
+  "mortar": {
+    "startLevel": 0,
+    "rate": 1.2,
+    "damage": 60,
+    "inner": 40,
+    "outer": 95,
+    "speed": 900,
+    "launchTime": 0.55,
+    "arcBase": 60,
+    "arcPerUnit": 0.3
+  },
+  "missile": {
+    "startLevel": 0,
+    "rate": 1,
+    "damage": 60,
+    "inner": 30,
+    "outer": 75,
+    "speed": 330,
+    "turn": 4,
+    "turnGrowth": 5,
+    "cruise": 85,
+    "climbTime": 0.45,
+    "diveDistance": 150,
+    "life": 5
+  }
+}
