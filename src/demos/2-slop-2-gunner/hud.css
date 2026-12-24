@@ -1,0 +1,119 @@
+.s2g {
+  position: absolute;
+  inset: 0;
+  background: #111114;
+  color: #ededed;
+  font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.s2g [hidden] {
+  display: none;
+}
+
+.s2g-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+  cursor: crosshair;
+}
+
+.s2g-hud {
+  position: absolute;
+  inset: 0;
+  padding: 10px 12px;
+  pointer-events: none;
+  text-shadow: 0 1px 3px #000, 0 0 2px #000;
+}
+
+.s2g-status {
+  white-space: pre-wrap;
+  padding-right: 9rem;
+}
+
+.s2g-health {
+  width: 160px;
+  max-width: 45%;
+  height: 10px;
+  margin-top: 6px;
+  background: #2a2a2c;
+  border: 1px solid #000;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.s2g-health-fill {
+  height: 100%;
+  background: #e0607e;
+}
+
+.s2g-weapons {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  white-space: pre-wrap;
+}
+
+.s2g-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  overflow: auto;
+  text-align: center;
+  background: rgb(0 0 0 / 0.65);
+}
+
+.s2g-title {
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.5rem, 6vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.s2g-line {
+  margin: 0;
+  max-width: 44ch;
+  color: #b8b8bd;
+}
+
+.s2g-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.s2g-button {
+  padding: 0.55rem 1.1rem;
+  font: inherit;
+  color: #ededed;
+  background: #1c1c22;
+  border: 1px solid #55555f;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.s2g-button:hover {
+  background: #2a2a33;
+}
+
+.s2g-button:focus-visible {
+  outline: 2px solid #6ea8fe;
+  outline-offset: 2px;
+}
+
+.s2g-fullscreen {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 0.3rem 0.6rem;
+  font-size: 12px;
+}
