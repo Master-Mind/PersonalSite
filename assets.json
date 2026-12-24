@@ -1,4 +1,40 @@
 {
+  "2-slop-2-gunner/aliens/": {
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/explosion.png": {
+    "link": "https://raw.githubusercontent.com/cxong/cdogs-sdl/3b0d8f52bbd8d5942a8a48d21349c36174399d4b/graphics/chars/explosion_96x96.png",
+    "license": "CC-BY-3.0",
+    "author": "JROB774",
+    "source": "https://opengameart.org/content/pixel-explosion-12-frames"
+  },
+  "2-slop-2-gunner/pickup-gun.png": {
+    "link": "https://raw.githubusercontent.com/cxong/cdogs-sdl/3b0d8f52bbd8d5942a8a48d21349c36174399d4b/graphics/machine_gun.png",
+    "license": "CC-BY-3.0",
+    "author": "AngryMeteor.com, adapted by C-Dogs SDL",
+    "source": "https://opengameart.org/content/140-military-icons-set-fixed"
+  },
+  "2-slop-2-gunner/pickup-missile.png": {
+    "link": "https://raw.githubusercontent.com/cxong/cdogs-sdl/3b0d8f52bbd8d5942a8a48d21349c36174399d4b/graphics/heatseeker.png",
+    "license": "CC-BY-3.0",
+    "author": "AngryMeteor.com, adapted by C-Dogs SDL",
+    "source": "https://opengameart.org/content/140-military-icons-set-fixed"
+  },
+  "2-slop-2-gunner/pickup-mortar.png": {
+    "link": "https://raw.githubusercontent.com/cxong/cdogs-sdl/3b0d8f52bbd8d5942a8a48d21349c36174399d4b/graphics/launcher.png",
+    "license": "CC-BY-3.0",
+    "author": "AngryMeteor.com, adapted by C-Dogs SDL",
+    "source": "https://opengameart.org/content/140-military-icons-set-fixed"
+  },
+  "2-slop-2-gunner/robot.png": {
+    "link": "https://opengameart.org/sites/default/files/robot_sprites_-_robot_8_directions.png",
+    "license": "CC-BY-4.0",
+    "author": "Vircon32 (Carra)",
+    "source": "https://opengameart.org/content/robot-sprites"
+  },
   "2-slop-2-gunner/rust/game.js": {
     "sha256": "a9a508bdf9101a1589c8de676f23b288e99dcf6771db7b599a060c20721a7fed",
     "size": 103810,
@@ -8,5 +44,47 @@
     "sha256": "000b01c28675f710b557c5ec4c48b5fece8e2d98e2645b2646434d64c06a68eb",
     "size": 22524957,
     "build": "f20a59bb991bfa85"
+  },
+  "2-slop-2-gunner/sounds/death.ogg": {
+    "link": "https://raw.githubusercontent.com/KenneyNL/Starter-Kit-FPS/185fd2326d74a5cf858cffc616f87cf9696f9cc0/sounds/enemy_destroy.ogg",
+    "license": "CC0-1.0",
+    "author": "Kenney",
+    "source": "https://github.com/KenneyNL/Starter-Kit-FPS"
+  },
+  "2-slop-2-gunner/sounds/explosion.ogg": {
+    "link": "https://raw.githubusercontent.com/cxong/cdogs-sdl/3b0d8f52bbd8d5942a8a48d21349c36174399d4b/sounds/explosion/0.ogg",
+    "license": "CC0-1.0",
+    "author": "ReadeOnly, adapted by C-Dogs SDL",
+    "source": "https://freesound.org/people/ReadeOnly/sounds/186951/"
+  },
+  "2-slop-2-gunner/sounds/gun.ogg": {
+    "link": "https://raw.githubusercontent.com/KenneyNL/Starter-Kit-FPS/185fd2326d74a5cf858cffc616f87cf9696f9cc0/sounds/blaster_repeater.ogg",
+    "license": "CC0-1.0",
+    "author": "Kenney",
+    "source": "https://github.com/KenneyNL/Starter-Kit-FPS"
+  },
+  "2-slop-2-gunner/sounds/hurt.ogg": {
+    "link": "https://raw.githubusercontent.com/KenneyNL/Starter-Kit-FPS/185fd2326d74a5cf858cffc616f87cf9696f9cc0/sounds/enemy_hurt.ogg",
+    "license": "CC0-1.0",
+    "author": "Kenney",
+    "source": "https://github.com/KenneyNL/Starter-Kit-FPS"
+  },
+  "2-slop-2-gunner/sounds/missile.wav": {
+    "link": "https://raw.githubusercontent.com/cxong/cdogs-sdl/3b0d8f52bbd8d5942a8a48d21349c36174399d4b/sounds/rocket_launch.wav",
+    "license": "CC-BY-3.0",
+    "author": "Michel Baradari",
+    "source": "https://opengameart.org/content/4-projectile-launches"
+  },
+  "2-slop-2-gunner/sounds/mortar.ogg": {
+    "link": "https://raw.githubusercontent.com/cxong/cdogs-sdl/3b0d8f52bbd8d5942a8a48d21349c36174399d4b/sounds/launch.ogg",
+    "license": "CC0-1.0",
+    "author": "superfreq, adapted by C-Dogs SDL",
+    "source": "https://freesound.org/people/superfreq/sounds/191583/"
+  },
+  "2-slop-2-gunner/sounds/pickup.ogg": {
+    "link": "https://raw.githubusercontent.com/KenneyNL/Starter-Kit-FPS/185fd2326d74a5cf858cffc616f87cf9696f9cc0/sounds/weapon_change.ogg",
+    "license": "CC0-1.0",
+    "author": "Kenney",
+    "source": "https://github.com/KenneyNL/Starter-Kit-FPS"
   }
 }

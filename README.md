@@ -39,7 +39,9 @@ Without a computer at hand, add an entry to `assets.json` instead:
 }
 ```
 
-`link` is the file itself, `source` the page about it. After a push, the Assets
+`link` is the file itself, `source` the page about it. For a zip, use a folder
+name that ends in a slash, like `"2-slop-2-gunner/aliens/"`. The workflow replaces
+it with an entry per file, and you can delete the ones you don't need. After a push, the Assets
 workflow on GitHub uploads it and commits the checksum. The first Cloudflare
 build fails because the file isn't there yet, and that commit starts a new one.
 

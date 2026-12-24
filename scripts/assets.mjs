@@ -6,13 +6,15 @@
 //
 // See "Assets" in README.md.
 
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { parseArgs } from "node:util";
+import { parseArgs, promisify } from "node:util";
 
 const PUBLIC_URL = "https://assets.philiphollingsworth.com";
 // Where uploads go. The account's address isn't a secret, only the key is.
@@ -133,7 +135,8 @@ async function pull() {
   }
 
   async function update(path, { sha256, size }) {
-    const here = await localChecksum(path);
+    // A folder is a zip that still has to be unpacked.
+    const here = path.endsWith("/") ? undefined : await localChecksum(path);
     if (here && here !== sha256 && here !== synced[path]) {
       console.log(`Kept your own version of ${path}. Upload it with assets:push, or delete it to get the listed one.`);
     } else if (!sha256) {
@@ -285,7 +288,23 @@ async function push(names, options) {
   console.log("Commit assets.json to finish.");
 }
 
-/** For the Assets workflow: uploads the files that are only listed by link. */
+/** The files in a zip as { path, data }, without the clutter macOS adds. */
+async function unzip(archive) {
+  const folder = await mkdtemp(join(tmpdir(), "assets-"));
+  try {
+    await writeFile(join(folder, "archive.zip"), archive);
+    await promisify(execFile)("unzip", ["-q", "archive.zip", "-d", "files"], { cwd: folder });
+    const paths = (await filesIn(join(folder, "files"))).filter(path => !path.startsWith("__MACOSX/"));
+    return await Promise.all(paths.map(async path => ({ path, data: await readFile(join(folder, "files", path)) })));
+  } finally {
+    await rm(folder, { recursive: true });
+  }
+}
+
+/**
+ * For the Assets workflow: uploads the files that are only listed by link. An
+ * entry whose name ends in a slash is a zip, and gets replaced by its files.
+ */
 async function addLinked() {
   const list = await readList();
   const added = [];
@@ -300,8 +319,13 @@ async function addLinked() {
       if (response.headers.get("content-type")?.startsWith("text/html")) {
         throw new Error("the link leads to a web page, not a file");
       }
-      await store(list, path, Buffer.from(await response.arrayBuffer()), entry);
-      added.push(path);
+      const data = Buffer.from(await response.arrayBuffer());
+      const files = path.endsWith("/") ? await unzip(data) : [{ path: "", data }];
+      if (path.endsWith("/")) delete list[path];
+      for (const file of files) {
+        await store(list, path + file.path, file.data, entry);
+        added.push(path + file.path);
+      }
     } catch (error) {
       if (error instanceof Problem) throw error;
       failed.push(`${path}: ${error.cause?.message ?? error.message}`);
