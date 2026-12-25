@@ -95,6 +95,11 @@
   font-size: 0.9rem;
 }
 
+/* Room for a Play button. */
+.tuner-sound {
+  grid-template-columns: 1fr auto auto 5.5rem 1rem;
+}
+
 .tuner-label {
   line-height: 1.25;
 }

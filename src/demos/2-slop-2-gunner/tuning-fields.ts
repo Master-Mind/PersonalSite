@@ -27,6 +27,7 @@ const field = (label: string, min: number, max: number, step: number, unit?: str
 const startLevel = field("Starting level (0 = must be found)", 0, 20, 1);
 const rate = (max: number) => field("Fire rate at level 1", 0.1, max, 0.1, "shots/s");
 const inner = field("Full damage radius", 0, 300, 1);
+const volume = (label: string) => field(label, 0, 300, 5, "%");
 const outer = field("Outer damage radius", 5, 300, 1);
 
 export const GROUPS: Groups = {
@@ -108,6 +109,19 @@ export const GROUPS: Groups = {
       climbTime: field("Climb time", 0.05, 3, 0.05, "s"),
       diveDistance: field("Dives this far from the cursor", 10, 600, 10),
       life: field("Longest flight", 1, 20, 0.5, "s"),
+    },
+  },
+  sounds: {
+    title: "Sound volumes",
+    fields: {
+      all: volume("All sounds"),
+      gun: volume("Machine gun"),
+      mortar: volume("Mortar launch"),
+      missile: volume("Missile launch"),
+      explosion: volume("Explosion"),
+      hurt: volume("Enemy hit"),
+      death: volume("Enemy death"),
+      pickup: volume("Pickup"),
     },
   },
 };

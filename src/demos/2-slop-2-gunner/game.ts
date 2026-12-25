@@ -7,7 +7,7 @@ import type { BenchmarkReport } from "./results";
 import { playSounds, wakeOnInput } from "./sound";
 import type { Art } from "./sprites";
 import { mountTuner } from "./tuner";
-import { anyChanged, loadSaved } from "./tuning-store";
+import { loadSaved, rulesChanged } from "./tuning-store";
 import { World, type Input } from "./world";
 
 const BEST_KEY = "2-slop-2-gunner-best-wave";
@@ -150,7 +150,7 @@ export function mountTwoSlopTwoGunner(
     waves = new Waves();
     bench = new Benchmark();
     bot = new AutoPlayer();
-    tuned = anyChanged();
+    tuned = rulesChanged();
     clearInput();
     hud.hidden = false;
     health.hidden = mode === "benchmark";
@@ -464,7 +464,7 @@ export function mountTwoSlopTwoGunner(
     // Nobody can play and drag sliders at once. The benchmark plays itself, so
     // it keeps running and shows changes live.
     () => mode === "waves" && pause(),
-    () => (tuned ||= anyChanged()),
+    () => (tuned ||= rulesChanged()),
   );
 
   showMenu();

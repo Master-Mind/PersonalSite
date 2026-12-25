@@ -2,7 +2,7 @@ import "./rust.css";
 import type { BenchmarkReport } from "./results";
 import { playSounds, wakeOnInput } from "./sound";
 import { mountTuner } from "./tuner";
-import { anyChanged, loadSaved, toJson } from "./tuning-store";
+import { loadSaved, rulesChanged, toJson } from "./tuning-store";
 
 const PAGE = "/2-slop-2-gunner-rust/index.html";
 
@@ -25,7 +25,7 @@ export function mountRustVersion(
   host.appendChild(frame);
 
   const send = (message: object) => frame.contentWindow?.postMessage(message, location.origin);
-  const sendTuning = () => send({ type: "slop-tuning", json: toJson(), changed: anyChanged() });
+  const sendTuning = () => send({ type: "slop-tuning", json: toJson(), changed: rulesChanged() });
 
   const listeners = new AbortController();
   frame.addEventListener("load", () => wakeOnInput(frame.contentWindow!, listeners.signal));

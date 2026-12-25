@@ -57,5 +57,15 @@
     "climbTime": 0.45,
     "diveDistance": 150,
     "life": 5
+  },
+  "sounds": {
+    "all": 100,
+    "gun": 100,
+    "mortar": 100,
+    "missile": 100,
+    "explosion": 100,
+    "hurt": 100,
+    "death": 100,
+    "pickup": 100
   }
 }

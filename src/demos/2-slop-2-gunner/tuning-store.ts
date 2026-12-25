@@ -50,6 +50,13 @@ export function anyChanged() {
   return changed;
 }
 
+/** Like `anyChanged`, for runs that shouldn't count. Volumes don't affect those. */
+export function rulesChanged() {
+  let changed = false;
+  eachField((group, key) => (changed ||= group !== "sounds" && isChanged(group, key)));
+  return changed;
+}
+
 export function resetAll() {
   eachField((group, key) => (live[group][key] = original[group][key]));
 }

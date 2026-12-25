@@ -1,14 +1,19 @@
 // Plays the sounds of both versions. The Rust one runs in an iframe and tells
 // the page what to play, so there is only one player and one switch.
 
+import { VOLUME } from "./config";
+
 /** What `World.heard` counts. The weapons come first, in the order of WEAPONS. */
 export const SOUND = { gun: 0, mortar: 1, missile: 2, explosion: 3, hurt: 4, death: 5, pickup: 6 };
+export type SoundId = keyof typeof SOUND;
+const IDS = Object.keys(SOUND) as SoundId[];
 
 const STORAGE_KEY = "2-slop-2-gunner-sound";
 const FOLDER = "/assets/2-slop-2-gunner/sounds/";
 
 /**
- * File, volume (evens out how loud the recordings are) and the shortest time
+ * File, volume (evens out how loud the recordings are, so that 100% in
+ * tuning.json is about right for each) and the shortest time
  * between two plays in seconds. Hundreds of deaths at once should sound like a
  * few, not like noise.
  */
@@ -25,6 +30,7 @@ let on = true;
 let context: AudioContext | undefined;
 let output: AudioNode;
 const buffers: (AudioBuffer | undefined)[] = [];
+let loading: Promise<unknown> | undefined;
 const last = SOUNDS.map(() => -1);
 
 export function loadSoundSetting() {
@@ -59,7 +65,7 @@ function wake() {
     // Keeps many sounds at once from distorting.
     output = context.createDynamicsCompressor();
     output.connect(context.destination);
-    SOUNDS.forEach(async ({ file }, i) => {
+    const loads = SOUNDS.map(async ({ file }, i) => {
       try {
         const response = await fetch(FOLDER + file);
         buffers[i] = await context!.decodeAudioData(await response.arrayBuffer());
@@ -67,6 +73,7 @@ function wake() {
         console.warn(`No sound from ${file}`, error);
       }
     });
+    loading = Promise.all(loads);
   }
   void context.resume();
 }
@@ -75,17 +82,30 @@ function wake() {
 export function playSounds(counts: ArrayLike<number>) {
   if (!on || context?.state !== "running") return;
   const now = context.currentTime;
-  SOUNDS.forEach(({ volume, gap }, i) => {
-    const buffer = buffers[i];
-    if (!counts[i] || !buffer || (last[i] >= 0 && now - last[i] < gap)) return;
+  SOUNDS.forEach(({ gap }, i) => {
+    if (!counts[i] || (last[i] >= 0 && now - last[i] < gap)) return;
     last[i] = now;
-    const source = context!.createBufferSource();
-    source.buffer = buffer;
     // Small changes in pitch make repeats less obvious.
-    source.playbackRate.value = 0.92 + Math.random() * 0.16;
-    const gain = context!.createGain();
-    gain.gain.value = volume;
-    source.connect(gain).connect(output);
-    source.start();
+    play(i, 0.92 + Math.random() * 0.16);
   });
+}
+
+/** Plays one sound for the tuning panel. Returns false if sound is off. */
+export function previewSound(id: SoundId) {
+  if (!on) return false;
+  wake();
+  void loading?.then(() => play(SOUND[id], 1));
+  return true;
+}
+
+function play(i: number, pitch: number) {
+  const volume = SOUNDS[i].volume * (VOLUME[IDS[i]] / 100) * (VOLUME.all / 100);
+  if (!buffers[i] || volume === 0) return;
+  const source = context!.createBufferSource();
+  source.buffer = buffers[i];
+  source.playbackRate.value = pitch;
+  const gain = context!.createGain();
+  gain.gain.value = volume;
+  source.connect(gain).connect(output);
+  source.start();
 }

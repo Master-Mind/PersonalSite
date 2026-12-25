@@ -1,4 +1,5 @@
 import { waveSize } from "./config";
+import { previewSound, type SoundId } from "./sound";
 import { GROUPS, type Field } from "./tuning-fields";
 import {
   anyChanged,
@@ -118,6 +119,21 @@ export function mountTuner(host: HTMLElement, onUse: () => void, onChange: () =>
       if (Number.isFinite(number.valueAsNumber)) setValue(group, key, number.valueAsNumber);
       changed();
     });
+    if (group === "sounds") {
+      row.classList.add("tuner-sound");
+      const listen = () => {
+        // The volume of everything is easiest to judge by the loudest one.
+        const heard = previewSound(key === "all" ? "explosion" : (key as SoundId));
+        if (!heard) status.textContent = "Turn on Sound above the game to hear it";
+      };
+      const play = el("button", "tuner-undo", row, "Play");
+      play.type = "button";
+      play.setAttribute("aria-label", `Play ${field.label}`);
+      row.insertBefore(play, undo);
+      play.addEventListener("click", listen);
+      // "change" comes once, when the slider is let go.
+      for (const input of [slider, number]) input.addEventListener("change", listen);
+    }
     undo.addEventListener("click", () => {
       setValue(group, key, getOriginal(group, key));
       changed();
