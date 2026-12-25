@@ -8,7 +8,8 @@ use crate::{
 };
 use bevy::{input::touch::Touches, platform::time::Instant, prelude::*, window::PrimaryWindow};
 use slop_rules::{
-    AutoPlayer, Benchmark, BenchmarkResult, FpsMeter, Input, Tuning, View, Waves, World,
+    AutoPlayer, Benchmark, BenchmarkResult, FpsMeter, FrameRateLimit, Input, Speed, Tuning, View,
+    Waves, World,
     modes::BENCHMARK_MIN_FPS,
     sprites::{COS, PLAYER_PULL, SIN, fill},
     world::{MUZZLE_Z, Weapon},
@@ -54,6 +55,7 @@ pub struct Hud {
     pub overlay: Option<Overlay>,
     /// `None` hides the line and the health bar.
     pub status: Option<String>,
+    pub warning: String,
     pub weapons: String,
     pub health: Option<f32>,
 }
@@ -72,6 +74,8 @@ pub struct Game {
     bench: Benchmark,
     bot: AutoPlayer,
     meter: FpsMeter,
+    limit: FrameRateLimit,
+    slow: bool,
     fps: Option<f64>,
     rules_ms: f64,
     last_frame: Instant,
@@ -112,6 +116,8 @@ impl Plugin for PlayPlugin {
             bench: Benchmark::default(),
             bot: AutoPlayer::default(),
             meter: FpsMeter::default(),
+            limit: FrameRateLimit::default(),
+            slow: false,
             fps: None,
             rules_ms: 0.0,
             last_frame: now,
@@ -206,6 +212,8 @@ impl Game {
 
     fn reset_clock(&mut self) {
         self.meter.reset();
+        self.limit.reset();
+        self.slow = false;
         self.fps = None;
         self.hud_timer = 0.0;
         self.last_frame = Instant::now();
@@ -233,7 +241,7 @@ impl Game {
         self.reset_clock();
     }
 
-    fn game_over(&mut self, hud: &mut Hud) {
+    fn game_over(&mut self, too_slow: bool, hud: &mut Hud) {
         self.screen = Screen::Over;
         let wave = self.waves.wave;
         let last_line = if self.tuned {
@@ -243,12 +251,19 @@ impl Game {
             crate::outside::save_best_wave(best);
             format!("Best: wave {best}")
         };
+        let mut lines = vec![
+            format!("Wave {wave}, {} kills", whole(self.world.kills as usize)),
+            last_line,
+        ];
+        let mut title = "Slopped";
+        if too_slow {
+            title = "Too much slop";
+            let limit = self.tuning.frame_rate.fail;
+            lines.insert(0, format!("The frame rate dropped below {limit} FPS."));
+        }
         hud.overlay = Some(Overlay {
-            title: "Slopped".into(),
-            lines: vec![
-                format!("Wave {wave}, {} kills", whole(self.world.kills as usize)),
-                last_line,
-            ],
+            title: title.into(),
+            lines,
             buttons: vec![
                 ("Play again", Action::Start(Mode::Waves)),
                 ("Menu", Action::Menu),
@@ -346,6 +361,14 @@ impl Game {
             }
         });
         let share = (self.world.hp / self.tuning.player.hp).min(1.0) as f32;
+        hud.warning = String::new();
+        if self.slow {
+            hud.warning.push_str("Low frame rate.");
+            let limit = self.tuning.frame_rate.fail;
+            if limit > 0.0 {
+                hud.warning += &format!(" Game over below {limit} FPS.");
+            }
+        }
         hud.health = (self.mode == Mode::Waves).then_some(share);
         hud.weapons = Weapon::ALL
             .into_iter()
@@ -481,7 +504,8 @@ fn frame(
     let view = game.view;
 
     if game.screen == Screen::Playing {
-        game.fps = game.meter.frame((now - game.clock).as_secs_f64() * 1e3);
+        let clock = (now - game.clock).as_secs_f64() * 1e3;
+        game.fps = game.meter.frame(clock);
         let input = match game.mode {
             Mode::Benchmark => game.bot.update(dt, &game.world, view),
             Mode::Waves => read_input(game, &window, &keys, &mouse, &touches),
@@ -507,8 +531,15 @@ fn frame(
             let ms = ms_since(now);
             timer.rules_ms = ms;
             game.rules_ms += (ms - game.rules_ms) * 0.1;
+            let speed = match game.mode {
+                Mode::Benchmark => Speed::Fine,
+                Mode::Waves => game.limit.update(clock, game.fps, &game.tuning.frame_rate),
+            };
+            game.slow = speed == Speed::Low;
             if game.world.hp <= 0.0 {
-                game.game_over(&mut hud);
+                game.game_over(false, &mut hud);
+            } else if speed == Speed::Failed {
+                game.game_over(true, &mut hud);
             }
         }
         game.hud_timer -= dt;

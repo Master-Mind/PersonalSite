@@ -11,11 +11,13 @@ export const tuning: Tuning = structuredClone(defaults);
 
 export const WAVE = tuning.waves;
 export const ENEMY = tuning.enemy;
+export const LAUNCH = tuning.launch;
 export const PLAYER = tuning.player;
 export const PICKUP = tuning.pickups;
 export const GUN = tuning.gun;
 export const MORTAR = tuning.mortar;
 export const MISSILE = tuning.missile;
+export const FRAME_RATE = tuning.frameRate;
 /** Volumes in percent. */
 export const VOLUME = tuning.sounds;
 
@@ -48,6 +50,9 @@ export const MAX_ENEMIES = 1 << 18;
 export const PLAYER_RADIUS = 9;
 export const PICKUP_RADIUS = 12;
 export const BULLET_RADIUS = 3;
+
+/** Seconds the frame rate has to stay too low before the game is over. */
+export const FRAME_RATE_GRACE = 1.5;
 
 export const BENCHMARK = {
   start: 500,

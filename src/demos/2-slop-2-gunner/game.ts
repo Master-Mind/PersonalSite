@@ -1,7 +1,7 @@
 import { AutoPlayer } from "./autoplay";
-import { BENCHMARK, PLAYER, WEAPON_NAMES, WEAPONS } from "./config";
+import { BENCHMARK, FRAME_RATE, PLAYER, WEAPON_NAMES, WEAPONS } from "./config";
 import "./hud.css";
-import { Benchmark, FpsMeter, Waves, type BenchmarkResult } from "./modes";
+import { Benchmark, FpsMeter, FrameRateLimit, Waves, type BenchmarkResult } from "./modes";
 import { Renderer } from "./render";
 import type { BenchmarkReport } from "./results";
 import { playSounds, wakeOnInput } from "./sound";
@@ -73,6 +73,7 @@ export function mountTwoSlopTwoGunner(
   const status = el("div", "s2g-status", hud);
   const health = el("div", "s2g-health", hud);
   const healthFill = el("div", "s2g-health-fill", health);
+  const warning = el("div", "s2g-warning", hud);
   const weapons = el("div", "s2g-weapons", hud);
   const overlay = el("div", "s2g-overlay", root);
   const fullscreen = el("button", "s2g-button s2g-fullscreen", root, "Full screen");
@@ -107,6 +108,8 @@ export function mountTwoSlopTwoGunner(
   /** Settings differed from the checked-in ones at some point in this run. */
   let tuned = false;
   const meter = new FpsMeter();
+  const limit = new FrameRateLimit();
+  let slow = false;
   let fps: number | null = null;
   let stepMs = 0;
   let drawMs = 0;
@@ -168,6 +171,8 @@ export function mountTwoSlopTwoGunner(
 
   function resetClock() {
     meter.reset();
+    limit.reset();
+    slow = false;
     fps = null;
     hudTimer = 0;
     lastFrame = performance.now();
@@ -191,14 +196,15 @@ export function mountTwoSlopTwoGunner(
     host.focus({ preventScroll: true });
   }
 
-  function gameOver() {
+  function gameOver(tooSlow = false) {
     screen = "over";
     clearInput();
     const best = Math.max(readBest(), tuned ? 0 : waves.wave);
     writeBest(best);
     showOverlay(
-      "Slopped",
+      tooSlow ? "Too much slop" : "Slopped",
       [
+        ...(tooSlow ? [`The frame rate dropped below ${FRAME_RATE.fail} FPS.`] : []),
         `Wave ${waves.wave}, ${whole(world.kills)} kills`,
         tuned ? "Changed settings, so this doesn't count as a best." : `Best: wave ${best}`,
       ],
@@ -315,7 +321,10 @@ export function mountTwoSlopTwoGunner(
         if (!benchmark) playSounds(world.heard);
         world.heard.fill(0);
         stepMs += (performance.now() - now - stepMs) * 0.1;
+        const state = benchmark ? "fine" : limit.update(now, fps);
+        slow = state === "low";
         if (world.hp <= 0) gameOver();
+        else if (state === "failed") gameOver(true);
       }
       hudTimer -= dt;
       if (hudTimer <= 0) {
@@ -338,6 +347,8 @@ export function mountTwoSlopTwoGunner(
         : `Wave ${waves.wave}   ${whole(world.count)} enemies   ${whole(world.kills)} kills   ${rate} FPS`,
     );
     healthFill.style.width = `${Math.min(1, world.hp / PLAYER.hp) * 100}%`;
+    const end = FRAME_RATE.fail > 0 ? ` Game over below ${FRAME_RATE.fail} FPS.` : "";
+    setText(warning, slow ? `Low frame rate.${end}` : "");
     setText(
       weapons,
       WEAPONS.filter(w => world.level[w] > 0)

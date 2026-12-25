@@ -14,6 +14,7 @@ const SOFT_TEXT: Color = Color::srgb_u8(0xb8, 0xb8, 0xbd);
 const BUTTON: Color = Color::srgb_u8(0x1c, 0x1c, 0x22);
 const BUTTON_HOVER: Color = Color::srgb_u8(0x2a, 0x2a, 0x33);
 const BUTTON_EDGE: Color = Color::srgb_u8(0x55, 0x55, 0x5f);
+const WARNING: Color = Color::srgb_u8(0xf2, 0xd1, 0x5c);
 const HEALTH: Color = Color::srgb_u8(0xe0, 0x60, 0x7e);
 const HEALTH_EMPTY: Color = Color::srgb_u8(0x2a, 0x2a, 0x2c);
 
@@ -29,6 +30,8 @@ impl Plugin for HudPlugin {
 
 #[derive(Component)]
 struct Status;
+#[derive(Component)]
+struct Warning;
 #[derive(Component)]
 struct Weapons;
 #[derive(Component)]
@@ -103,6 +106,13 @@ fn setup(mut commands: Commands) {
                     BackgroundColor(HEALTH),
                 )],
             ),
+            (
+                Warning,
+                Text::default(),
+                TextFont::from_font_size(FontSize::Px(14.0)),
+                TextColor(WARNING),
+                shadow,
+            ),
         ],
     ));
     commands.spawn((
@@ -126,6 +136,7 @@ fn show_text(
     mut texts: ParamSet<(
         Single<&mut Text, With<Status>>,
         Single<&mut Text, With<Weapons>>,
+        Single<&mut Text, With<Warning>>,
     )>,
     mut bar: Single<&mut Visibility, With<HealthBar>>,
     mut fill: Single<&mut Node, With<HealthFill>>,
@@ -139,6 +150,9 @@ fn show_text(
     }
     if texts.p1().0 != hud.weapons {
         texts.p1().0 = hud.weapons.clone();
+    }
+    if texts.p2().0 != hud.warning {
+        texts.p2().0 = hud.warning.clone();
     }
     bar.set_if_neq(match hud.health {
         Some(_) => Visibility::Inherited,

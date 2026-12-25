@@ -1,5 +1,6 @@
 //! Waves and the benchmark: the two things that decide when enemies appear.
 
+use crate::tuning::FrameRate;
 use crate::{MAX_ENEMIES, Tuning, View, World, js_round};
 use std::collections::VecDeque;
 
@@ -63,6 +64,48 @@ impl FpsMeter {
         }
         let span = now - self.stamps[0];
         (span >= 1000.0).then(|| (self.stamps.len() - 1) as f64 * 1000.0 / span)
+    }
+}
+
+/// Seconds the frame rate has to stay too low before the game is over.
+const FRAME_RATE_GRACE: f64 = 1.5;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Speed {
+    Fine,
+    Low,
+    Failed,
+}
+
+/// Ends a game that has become too slow, and warns before it does.
+#[derive(Default)]
+pub struct FrameRateLimit {
+    too_low_since: Option<f64>,
+}
+
+impl FrameRateLimit {
+    pub fn reset(&mut self) {
+        self.too_low_since = None;
+    }
+
+    /// `now` is in milliseconds.
+    pub fn update(&mut self, now: f64, fps: Option<f64>, limits: &FrameRate) -> Speed {
+        // Rounded, so it matches the number on screen.
+        let rate = fps.map_or(f64::INFINITY, js_round);
+        if rate >= limits.fail {
+            self.too_low_since = None;
+        } else {
+            // A single hiccup lowers the average for a second. Wait that out.
+            let since = *self.too_low_since.get_or_insert(now);
+            if now - since >= FRAME_RATE_GRACE * 1000.0 {
+                return Speed::Failed;
+            }
+        }
+        if rate < limits.warn.max(limits.fail) {
+            Speed::Low
+        } else {
+            Speed::Fine
+        }
     }
 }
 

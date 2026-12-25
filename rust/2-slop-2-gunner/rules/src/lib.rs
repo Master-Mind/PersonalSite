@@ -14,7 +14,7 @@ pub mod tuning;
 pub mod world;
 
 pub use autoplay::AutoPlayer;
-pub use modes::{Benchmark, BenchmarkResult, FpsMeter, Waves};
+pub use modes::{Benchmark, BenchmarkResult, FpsMeter, FrameRateLimit, Speed, Waves};
 pub use tuning::Tuning;
 pub use world::{Input, View, World};
 

@@ -127,6 +127,8 @@ math! {
     math_sin(x) = x.sin();
     math_cos(x) = x.cos();
     math_exp(x) = x.exp();
+    math_log(x) = x.ln();
+    math_pow(x, y) = x.powf(y);
     math_atan2(y, x) = y.atan2(x);
     math_hypot(x, y) = x.hypot(y);
 }

@@ -48,6 +48,11 @@
   background: #e0607e;
 }
 
+.s2g-warning {
+  margin-top: 6px;
+  color: #f2d15c;
+}
+
 .s2g-weapons {
   position: absolute;
   left: 12px;

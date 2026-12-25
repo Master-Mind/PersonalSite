@@ -1,4 +1,4 @@
-import { BENCHMARK, WAVE, waveSize } from "./config";
+import { BENCHMARK, FRAME_RATE, FRAME_RATE_GRACE, WAVE, waveSize } from "./config";
 import type { View, World } from "./world";
 
 /** Timed waves. The next one starts on schedule even if enemies are left. */
@@ -48,6 +48,28 @@ export class FpsMeter {
     const span = now - stamps[0];
     if (span < 1000) return null;
     return ((stamps.length - 1) * 1000) / span;
+  }
+}
+
+/** Ends a game that has become too slow, and warns before it does. */
+export class FrameRateLimit {
+  private tooLowSince: number | null = null;
+
+  reset() {
+    this.tooLowSince = null;
+  }
+
+  update(now: number, fps: number | null): "fine" | "low" | "failed" {
+    // Rounded, so it matches the number on screen.
+    const rate = fps === null ? Infinity : Math.round(fps);
+    if (rate >= FRAME_RATE.fail) {
+      this.tooLowSince = null;
+    } else {
+      // A single hiccup lowers the average for a second. Wait that out.
+      this.tooLowSince ??= now;
+      if (now - this.tooLowSince >= FRAME_RATE_GRACE * 1000) return "failed";
+    }
+    return rate < Math.max(FRAME_RATE.warn, FRAME_RATE.fail) ? "low" : "fine";
   }
 }
 

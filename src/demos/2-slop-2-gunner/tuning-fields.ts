@@ -45,11 +45,22 @@ export const GROUPS: Groups = {
     title: "Enemies",
     fields: {
       speed: field("Speed", 0, 400, 1),
-      hp: field("Health (new enemies)", 1, 1000, 1),
+      hp: field("Average health (new enemies)", 1, 1000, 1),
+      hpSpread: field("Health variation (standard deviation)", 0, 100, 1, "%"),
       touchDamage: field("Touch damage", 0, 100, 1),
       radius: field("Size (radius)", 3, 40, 1),
       spacing: field("Crowd spacing", 3, 60, 1),
       recover: field("Recovery from a full slow", 0.1, 20, 0.1, "s"),
+    },
+  },
+  launch: {
+    title: "Killed enemies",
+    // Overkill is the damage beyond what it took. At 100% it equals the average
+    // health of an enemy.
+    fields: {
+      height: field("Height at 100% overkill", 0, 500, 5),
+      distance: field("Distance at 100% overkill", 0, 1000, 5),
+      exponent: field("Overkill exponent (0 = always the same)", 0, 3, 0.05),
     },
   },
   player: {
@@ -109,6 +120,13 @@ export const GROUPS: Groups = {
       climbTime: field("Climb time", 0.05, 3, 0.05, "s"),
       diveDistance: field("Dives this far from the cursor", 10, 600, 10),
       life: field("Longest flight", 1, 20, 0.5, "s"),
+    },
+  },
+  frameRate: {
+    title: "Frame rate",
+    fields: {
+      warn: field("Warn below", 0, 120, 1, "FPS"),
+      fail: field("Game over below (0 = never)", 0, 120, 1, "FPS"),
     },
   },
   sounds: {

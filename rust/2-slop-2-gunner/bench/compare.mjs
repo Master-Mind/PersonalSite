@@ -95,7 +95,7 @@ function check(js, wasm) {
   // the smallest difference grows into a different game. Lending Rust's math to
   // JavaScript leaves only differences in the port itself.
   const original = {};
-  for (const name of ["sin", "cos", "exp", "atan2", "hypot"]) {
+  for (const name of ["sin", "cos", "exp", "log", "pow", "atan2", "hypot"]) {
     original[name] = Math[name];
     Math[name] = wasm[`math_${name}`];
   }
