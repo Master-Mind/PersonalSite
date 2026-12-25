@@ -7,14 +7,34 @@ pub const PICKUP_RADIUS: f64 = 12.0;
 pub const BULLET_RADIUS: f64 = 3.0;
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
 pub struct Tuning {
     pub waves: Waves,
     pub enemy: Enemy,
+    pub launch: Launch,
     pub player: Player,
     pub pickups: Pickups,
     pub gun: Gun,
     pub mortar: Mortar,
     pub missile: Missile,
+    pub frame_rate: FrameRate,
+}
+
+/// How far killed enemies fly when their health goes as far below zero as an
+/// average enemy has above it.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct Launch {
+    pub height: f64,
+    pub distance: f64,
+    pub exponent: f64,
+}
+
+/// In frames per second.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct FrameRate {
+    pub warn: f64,
+    /// The game is over below this.
+    pub fail: f64,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -32,6 +52,7 @@ pub struct Waves {
 pub struct Enemy {
     pub speed: f64,
     pub hp: f64,
+    pub hp_spread: f64,
     pub touch_damage: f64,
     pub radius: f64,
     pub spacing: f64,

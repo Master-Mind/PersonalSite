@@ -2,6 +2,7 @@ import {
   BULLET_RADIUS,
   ENEMY,
   GUN,
+  LAUNCH,
   MAX_ENEMIES,
   MISSILE,
   MORTAR,
@@ -102,6 +103,12 @@ function mulberry32(seed: number) {
   };
 }
 
+/** Random number from a normal distribution with mean 0 and deviation 1. */
+function normal(random: () => number) {
+  const size = Math.sqrt(-2 * Math.log(1 - random()));
+  return size * Math.cos(random() * Math.PI * 2);
+}
+
 /** Damage at distance d: flat inside `inner`, then tapering to zero at `outer`. */
 export function blastDamage(blast: Blast, d: number) {
   if (d <= blast.inner) return blast.damage;
@@ -153,7 +160,7 @@ export class World {
   readonly bvy = new Float32Array(MAX_BULLETS);
   readonly blife = new Float32Array(MAX_BULLETS);
 
-  // Enemies thrown by explosions. They are only decoration once airborne.
+  // Killed enemies, thrown into the air. They are only decoration once airborne.
   corpses = 0;
   private corpseSlot = 0;
   readonly cx = new Float32Array(MAX_CORPSES);
@@ -250,15 +257,17 @@ export class World {
   // ---- Enemies -----------------------------------------------------------
 
   /** Adds one enemy. Returns false when the arrays are full. */
-  spawnEnemy(x: number, y: number, hp = ENEMY.hp) {
+  spawnEnemy(x: number, y: number) {
     if (this.count >= this.capacity) return false;
     const i = this.count++;
     this.ex[i] = x;
     this.ey[i] = y;
-    this.ehp[i] = hp;
     this.etilt[i] = 0;
     this.eflash[i] = 0;
     this.eseed[i] = this.random();
+    // At least a tenth of the average, since the curve has no lower end.
+    const variation = 1 + (ENEMY.hpSpread / 100) * normal(this.random);
+    this.ehp[i] = ENEMY.hp * Math.max(0.1, variation);
     return true;
   }
 
@@ -338,10 +347,38 @@ export class World {
     this.deaths = 0;
   }
 
-  private killed() {
+  /** Counts a kill and throws the body in the direction (dx, dy). */
+  private kill(enemy: number, dx: number, dy: number) {
     this.heard[SOUND.death]++;
     this.kills++;
     this.deaths++;
+
+    const i = this.corpseSlot;
+    this.corpseSlot = (i + 1) % MAX_CORPSES;
+    this.corpses = Math.max(this.corpses, i + 1);
+    const r = this.random;
+    // How far health went below zero, as a share of the average health. The
+    // limit keeps extreme settings from throwing bodies up for minutes.
+    const overkill = -this.ehp[enemy] / ENEMY.hp;
+    const scale = Math.min(30, Math.pow(overkill, LAUNCH.exponent));
+    const height = LAUNCH.height * scale * (0.6 + r() * 0.8);
+    const distance = LAUNCH.distance * scale * (0.6 + r() * 0.8);
+    const angle = dx !== 0 || dy !== 0 ? Math.atan2(dy, dx) : r() * Math.PI * 2;
+    const start = 6;
+    const up = Math.sqrt(2 * GRAVITY * height);
+    // Time in the air, so that it lands at the right distance.
+    const airtime = (up + Math.sqrt(up * up + 2 * GRAVITY * start)) / GRAVITY;
+    const out = distance / airtime;
+    this.cx[i] = this.ex[enemy];
+    this.cy[i] = this.ey[enemy];
+    this.cz[i] = start;
+    this.cseed[i] = this.eseed[enemy];
+    this.cvx[i] = Math.cos(angle) * out;
+    this.cvy[i] = Math.sin(angle) * out;
+    this.cvz[i] = up;
+    this.cspin[i] = (r() < 0.5 ? -1 : 1) * (9 + r() * 12);
+    // Starts at a tiny age: 0 marks an empty slot.
+    this.cage[i] = 1e-3;
   }
 
   // ---- Weapons -----------------------------------------------------------
@@ -423,12 +460,8 @@ export class World {
       if (hit !== -1) {
         ehp[hit] -= GUN.damage;
         eflash[hit] = 1;
-        if (ehp[hit] <= 0) {
-          this.killed();
-          this.splat(this.ex[hit], this.ey[hit], 12, this.eseed[hit], 30);
-        } else {
-          this.heard[SOUND.hurt]++;
-        }
+        if (ehp[hit] <= 0) this.kill(hit, bvx[i], bvy[i]);
+        else this.heard[SOUND.hurt]++;
       }
       if (hit !== -1 || blife[i] <= 0) {
         const last = --this.bullets;
@@ -558,8 +591,7 @@ export class World {
           const share = damage / ehp[i];
           ehp[i] -= damage;
           if (ehp[i] <= 0) {
-            this.killed();
-            this.launchCorpse(i, dx, dy, d, blast);
+            this.kill(i, dx, dy);
           } else {
             etilt[i] = Math.max(etilt[i], share);
             eflash[i] = 1;
@@ -588,26 +620,6 @@ export class World {
     }
     this.sparks(x, y, 10, 220);
     this.shake = Math.min(1, this.shake + 0.22);
-  }
-
-  private launchCorpse(enemy: number, dx: number, dy: number, d: number, blast: Blast) {
-    const i = this.corpseSlot;
-    this.corpseSlot = (i + 1) % MAX_CORPSES;
-    this.corpses = Math.max(this.corpses, i + 1);
-    const r = this.random;
-    const force = 1 - (0.6 * d) / blast.outer;
-    const angle = d > 1 ? Math.atan2(dy, dx) : r() * Math.PI * 2;
-    const out = (70 + r() * 110) * force;
-    this.cx[i] = this.ex[enemy];
-    this.cy[i] = this.ey[enemy];
-    this.cz[i] = 6;
-    this.cseed[i] = this.eseed[enemy];
-    this.cvx[i] = Math.cos(angle) * out;
-    this.cvy[i] = Math.sin(angle) * out;
-    this.cvz[i] = (190 + r() * 190) * force;
-    this.cspin[i] = (r() < 0.5 ? -1 : 1) * (9 + r() * 12);
-    // Starts at a tiny age: 0 marks an empty slot.
-    this.cage[i] = 1e-3;
   }
 
   private moveCorpses(dt: number) {

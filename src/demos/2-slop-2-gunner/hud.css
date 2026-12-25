@@ -48,6 +48,42 @@
   background: #e0607e;
 }
 
+/* Above the player, who is always in the middle. */
+.s2g-warning {
+  position: absolute;
+  top: max(24%, 76px);
+  left: 12px;
+  right: 12px;
+  font-size: clamp(18px, 4.5vw, 34px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+  color: #f2d15c;
+  /* Slow enough to be safe for people who are sensitive to flashing. */
+  animation: s2g-blink 0.8s step-end infinite;
+}
+
+@keyframes s2g-blink {
+  0% {
+    color: #ff4d4d;
+  }
+  50% {
+    color: #f2d15c;
+  }
+}
+
+/* Not behind the menu. */
+.s2g-hud:has(+ .s2g-overlay:not([hidden])) .s2g-warning {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s2g-warning {
+    animation: none;
+  }
+}
+
 .s2g-weapons {
   position: absolute;
   left: 12px;

@@ -9,10 +9,16 @@
   "enemy": {
     "speed": 52,
     "hp": 20,
+    "hpSpread": 25,
     "touchDamage": 5,
     "radius": 9,
     "spacing": 11,
     "recover": 2.5
+  },
+  "launch": {
+    "height": 45,
+    "distance": 70,
+    "exponent": 0.7
   },
   "player": {
     "speed": 190,
@@ -57,6 +63,10 @@
     "climbTime": 0.45,
     "diveDistance": 150,
     "life": 5
+  },
+  "frameRate": {
+    "warn": 20,
+    "fail": 10
   },
   "sounds": {
     "all": 100,

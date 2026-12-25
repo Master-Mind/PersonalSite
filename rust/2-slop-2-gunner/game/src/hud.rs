@@ -14,6 +14,11 @@ const SOFT_TEXT: Color = Color::srgb_u8(0xb8, 0xb8, 0xbd);
 const BUTTON: Color = Color::srgb_u8(0x1c, 0x1c, 0x22);
 const BUTTON_HOVER: Color = Color::srgb_u8(0x2a, 0x2a, 0x33);
 const BUTTON_EDGE: Color = Color::srgb_u8(0x55, 0x55, 0x5f);
+const WARNING: Color = Color::srgb_u8(0xf2, 0xd1, 0x5c);
+const WARNING_BLINK: Color = Color::srgb_u8(0xff, 0x4d, 0x4d);
+/// Seconds per color. Slow enough to be safe for people who are sensitive to
+/// flashing.
+const BLINK_TIME: f32 = 0.4;
 const HEALTH: Color = Color::srgb_u8(0xe0, 0x60, 0x7e);
 const HEALTH_EMPTY: Color = Color::srgb_u8(0x2a, 0x2a, 0x2c);
 
@@ -23,12 +28,17 @@ impl Plugin for HudPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, setup)
             .add_systems(PreUpdate, press_buttons)
-            .add_systems(Update, (show_text, show_overlay).after(PlaySet));
+            .add_systems(
+                Update,
+                (show_text, show_warning, show_overlay).after(PlaySet),
+            );
     }
 }
 
 #[derive(Component)]
 struct Status;
+#[derive(Component)]
+struct Warning;
 #[derive(Component)]
 struct Weapons;
 #[derive(Component)]
@@ -106,6 +116,17 @@ fn setup(mut commands: Commands) {
         ],
     ));
     commands.spawn((
+        Warning,
+        text("", 34.0, WARNING),
+        shadow,
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(12),
+            right: px(12),
+            ..default()
+        },
+    ));
+    commands.spawn((
         Weapons,
         Text::default(),
         TextFont::from_font_size(FontSize::Px(14.0)),
@@ -147,6 +168,46 @@ fn show_text(
     let width = percent(hud.health.unwrap_or(0.0) * 100.0);
     if fill.width != width {
         fill.width = width;
+    }
+}
+
+fn show_warning(
+    hud: Res<Hud>,
+    time: Res<Time<Real>>,
+    window: Single<&Window, With<PrimaryWindow>>,
+    warning: Single<(&mut Text, &mut TextFont, &mut TextColor, &mut Node), With<Warning>>,
+) {
+    let (mut text, mut font, mut color, mut node) = warning.into_inner();
+    // Not behind the menu.
+    if hud.warning.is_empty() || hud.overlay.is_some() {
+        if !text.0.is_empty() {
+            text.0.clear();
+        }
+        return;
+    }
+    let size = (window.width() * 0.045).clamp(18.0, 34.0);
+    // Characters are 0.6 times as wide as the font size. Without room for one
+    // line, each sentence gets its own.
+    let fits = hud.warning.len() as f32 * 0.6 * size <= window.width() - 24.0;
+    let shown = if fits {
+        hud.warning.clone()
+    } else {
+        hud.warning.replace("! ", "!\n")
+    };
+    if text.0 != shown {
+        text.0 = shown;
+    }
+    let red = time.elapsed_secs() % (2.0 * BLINK_TIME) < BLINK_TIME;
+    let blink = red && !crate::outside::reduced_motion();
+    color.set_if_neq(TextColor(if blink { WARNING_BLINK } else { WARNING }));
+    let size = FontSize::Px(size);
+    if font.font_size != size {
+        font.font_size = size;
+    }
+    // Above the player, who is always in the middle.
+    let top = px((window.height() * 0.24).max(76.0));
+    if node.top != top {
+        node.top = top;
     }
 }
 

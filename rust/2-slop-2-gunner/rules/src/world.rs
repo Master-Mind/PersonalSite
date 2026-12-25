@@ -127,6 +127,12 @@ impl Random {
         t = t.wrapping_add((t ^ (t >> 7)).wrapping_mul(61 | t)) ^ t;
         (t ^ (t >> 14)) as f64 / 4294967296.0
     }
+
+    /// From a normal distribution with mean 0 and deviation 1.
+    fn normal(&mut self) -> f64 {
+        let size = (-2.0 * (1.0 - self.roll()).ln()).sqrt();
+        size * (self.roll() * PI * 2.0).cos()
+    }
 }
 
 /// Damage at distance d: flat inside `inner`, then tapering to zero at `outer`.
@@ -150,7 +156,7 @@ pub struct Bullets {
     life: Vec<f32>,
 }
 
-/// An enemy thrown by an explosion. Only decoration once airborne.
+/// A killed enemy, thrown into the air. Only decoration from then on.
 #[derive(Clone, Copy, Default)]
 pub struct Corpse {
     pub x: f32,
@@ -378,10 +384,13 @@ impl World {
         self.count += 1;
         self.ex[i] = x as f32;
         self.ey[i] = y as f32;
-        self.ehp[i] = self.tuning.enemy.hp as f32;
         self.etilt[i] = 0.0;
         self.eflash[i] = 0.0;
         self.eseed[i] = self.random.roll() as f32;
+        // At least a tenth of the average, since the curve has no lower end.
+        let enemy = &self.tuning.enemy;
+        let variation = 1.0 + enemy.hp_spread / 100.0 * self.random.normal();
+        self.ehp[i] = (enemy.hp * variation.max(0.1)) as f32;
         true
     }
 
@@ -486,10 +495,48 @@ impl World {
         self.deaths = 0;
     }
 
-    fn killed(&mut self) {
+    /// Counts a kill and throws the body in the direction (dx, dy).
+    fn kill(&mut self, enemy: usize, dx: f64, dy: f64) {
         self.heard[Sound::Death as usize] += 1;
         self.kills += 1;
         self.deaths += 1;
+
+        let launch = &self.tuning.launch;
+        let r = &mut self.random;
+        // How far health went below zero, as a share of the average health. The
+        // limit keeps extreme settings from throwing bodies up for minutes.
+        let overkill = -self.ehp[enemy] as f64 / self.tuning.enemy.hp;
+        let scale = overkill.powf(launch.exponent).min(30.0);
+        let height = launch.height * scale * (0.6 + r.roll() * 0.8);
+        let distance = launch.distance * scale * (0.6 + r.roll() * 0.8);
+        let angle = if dx != 0.0 || dy != 0.0 {
+            dy.atan2(dx)
+        } else {
+            r.roll() * PI * 2.0
+        };
+        let start = 6.0;
+        let up = (2.0 * GRAVITY * height).sqrt();
+        // Time in the air, so that it lands at the right distance.
+        let airtime = (up + (up * up + 2.0 * GRAVITY * start).sqrt()) / GRAVITY;
+        let out = distance / airtime;
+        let direction = if r.roll() < 0.5 { -1.0 } else { 1.0 };
+        let corpse = Corpse {
+            x: self.ex[enemy],
+            y: self.ey[enemy],
+            z: start as f32,
+            vx: (angle.cos() * out) as f32,
+            vy: (angle.sin() * out) as f32,
+            vz: up as f32,
+            spin: (direction * (9.0 + r.roll() * 12.0)) as f32,
+            seed: self.eseed[enemy],
+            age: 1e-3,
+        };
+        pool_insert(
+            &mut self.corpses,
+            &mut self.corpse_slot,
+            MAX_CORPSES,
+            corpse,
+        );
     }
 
     // ---- Weapons -----------------------------------------------------------
@@ -588,9 +635,8 @@ impl World {
                 self.ehp[hit] = (self.ehp[hit] as f64 - self.tuning.gun.damage) as f32;
                 self.eflash[hit] = 1.0;
                 if self.ehp[hit] <= 0.0 {
-                    self.killed();
-                    let at = [self.ex[hit] as f64, self.ey[hit] as f64, 12.0];
-                    self.splat(at, self.eseed[hit], 30.0);
+                    let (vx, vy) = (self.bullets.vx[i] as f64, self.bullets.vy[i] as f64);
+                    self.kill(hit, vx, vy);
                 } else {
                     self.heard[Sound::Hurt as usize] += 1;
                 }
@@ -769,8 +815,7 @@ impl World {
                     let share = damage / self.ehp[i] as f64;
                     self.ehp[i] = (self.ehp[i] as f64 - damage) as f32;
                     if self.ehp[i] <= 0.0 {
-                        self.killed();
-                        self.launch_corpse(i, dx, dy, d, &blast);
+                        self.kill(i, dx, dy);
                     } else {
                         self.etilt[i] = (self.etilt[i] as f64).max(share) as f32;
                         self.eflash[i] = 1.0;
@@ -804,36 +849,6 @@ impl World {
         }
         self.sparks(x, y, 10, 220.0);
         self.shake = (self.shake + 0.22).min(1.0);
-    }
-
-    fn launch_corpse(&mut self, enemy: usize, dx: f64, dy: f64, d: f64, blast: &Blast) {
-        let r = &mut self.random;
-        let force = 1.0 - 0.6 * d / blast.outer;
-        let angle = if d > 1.0 {
-            dy.atan2(dx)
-        } else {
-            r.roll() * PI * 2.0
-        };
-        let out = (70.0 + r.roll() * 110.0) * force;
-        let rise = (190.0 + r.roll() * 190.0) * force;
-        let direction = if r.roll() < 0.5 { -1.0 } else { 1.0 };
-        let corpse = Corpse {
-            x: self.ex[enemy],
-            y: self.ey[enemy],
-            z: 6.0,
-            vx: (angle.cos() * out) as f32,
-            vy: (angle.sin() * out) as f32,
-            vz: rise as f32,
-            spin: (direction * (9.0 + r.roll() * 12.0)) as f32,
-            seed: self.eseed[enemy],
-            age: 1e-3,
-        };
-        pool_insert(
-            &mut self.corpses,
-            &mut self.corpse_slot,
-            MAX_CORPSES,
-            corpse,
-        );
     }
 
     fn move_corpses(&mut self, dt: f64) {
