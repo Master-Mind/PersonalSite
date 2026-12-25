@@ -115,8 +115,8 @@ fn create_pipelines(
         &TextureDescriptor {
             label: Some("sprite sheet"),
             size: Extent3d {
-                width: sheet::COLUMNS * sheet::CELL,
-                height: sheet::ROWS * sheet::CELL,
+                width: sheet::WIDTH,
+                height: sheet::HEIGHT,
                 depth_or_array_layers: 1,
             },
             mip_level_count: sheet::MIP_LEVELS,

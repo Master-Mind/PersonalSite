@@ -5,6 +5,8 @@ import {
   type Results,
   type Version,
 } from "~/demos/2-slop-2-gunner/results";
+import { loadSoundSetting, setSound } from "~/demos/2-slop-2-gunner/sound";
+import { creditsFor } from "~/lib/credits";
 import Seo from "~/lib/seo";
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import "./2-slop-2-gunner.css";
@@ -16,7 +18,18 @@ const VERSIONS: { id: Version; label: string; name: string }[] = [
 
 // Lazy-load, so each engine only ships to people who pick that version.
 const mounts = {
-  js: () => import("~/demos/2-slop-2-gunner/game").then(m => m.mountTwoSlopTwoGunner),
+  js: async () => {
+    const [{ mountTwoSlopTwoGunner }, { loadArt }] = await Promise.all([
+      import("~/demos/2-slop-2-gunner/game"),
+      import("~/demos/2-slop-2-gunner/sprites"),
+    ]);
+    const art = await loadArt();
+    return (
+      host: HTMLElement,
+      panelHost: HTMLElement,
+      onBenchmark: (report: BenchmarkReport) => void,
+    ) => mountTwoSlopTwoGunner(host, panelHost, onBenchmark, art);
+  },
   rust: () => import("~/demos/2-slop-2-gunner/rust").then(m => m.mountRustVersion),
 };
 
@@ -29,6 +42,7 @@ export default function TwoSlopTwoGunner() {
   const [loading, setLoading] = createSignal(true);
   const [error, setError] = createSignal("");
   const [results, setResults] = createSignal<Results>({});
+  const [sound, setSoundShown] = createSignal(true);
 
   let destroy: (() => void) | undefined;
   // Goes up with every start, so a slow one can tell that it was replaced.
@@ -70,6 +84,7 @@ export default function TwoSlopTwoGunner() {
 
   onMount(() => {
     setResults(loadResults());
+    setSoundShown(loadSoundSetting());
     start(location.hash === "#rust" ? "rust" : "js");
   });
   onCleanup(stop);
@@ -91,23 +106,36 @@ export default function TwoSlopTwoGunner() {
         same game was built twice, in JavaScript with Babylon.js and in Rust
         with Bevy, so you can see which one holds out longer.
       </p>
-      <fieldset class="versions">
-        <legend>Version</legend>
-        <For each={VERSIONS}>
-          {({ id, label }) => (
-            <label>
-              <input
-                type="radio"
-                name="version"
-                value={id}
-                checked={version() === id}
-                onChange={() => pick(id)}
-              />
-              {label}
-            </label>
-          )}
-        </For>
-      </fieldset>
+      <div class="game-options">
+        <fieldset class="versions">
+          <legend>Version</legend>
+          <For each={VERSIONS}>
+            {({ id, label }) => (
+              <label>
+                <input
+                  type="radio"
+                  name="version"
+                  value={id}
+                  checked={version() === id}
+                  onChange={() => pick(id)}
+                />
+                {label}
+              </label>
+            )}
+          </For>
+        </fieldset>
+        <label>
+          <input
+            type="checkbox"
+            checked={sound()}
+            onChange={event => {
+              setSoundShown(event.currentTarget.checked);
+              setSound(event.currentTarget.checked);
+            }}
+          />
+          Sound
+        </label>
+      </div>
       <div class="slop-stage" ref={host} tabIndex={0} aria-label="2 Slop 2 Gunner game">
         <Show when={loading()}>
           <p class="slop-status">Loading…</p>
@@ -168,6 +196,16 @@ export default function TwoSlopTwoGunner() {
           the end of the run. For a fair comparison, run both at the same size.
         </p>
       </Show>
+      <h2>Credits</h2>
+      <ul class="credits">
+        <For each={creditsFor("2-slop-2-gunner")}>
+          {({ what, author, source, license, licenseUrl }) => (
+            <li>
+              {what} by <a href={source}>{author}</a>, <a href={licenseUrl}>{license}</a>
+            </li>
+          )}
+        </For>
+      </ul>
     </>
   );
 }

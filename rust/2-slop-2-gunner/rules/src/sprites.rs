@@ -1,7 +1,7 @@
 //! Turns the world into a flat list of sprites, ready to copy to the GPU.
 
-use crate::world::{FLASH_TIME, MUZZLE_Z, ParticleKind, Weapon};
-use crate::{View, World};
+use crate::world::{FLASH_TIME, MUZZLE_Z, ParticleKind, Weapon, alien_color, alien_kind};
+use crate::{View, World, js_round};
 use std::f64::consts::PI;
 
 // The camera looks down at the true isometric angle and never turns. Instead of
@@ -18,23 +18,22 @@ pub const PLAYER_PULL: f64 = 24.0;
 /// `CENTERED` stand on their base and tip over around it, the rest spin around
 /// their middle. Frames before `NO_SHADOW` cast a shadow.
 pub mod frame {
-    pub const ENEMY: u32 = 0; // walk cycle, 4 frames
-    pub const PLAYER: u32 = 4; // walk cycle, 2 frames
-    pub const PICKUP: u32 = 6; // gun, mortar, missile
-    pub const CENTERED: u32 = 9;
-    pub const CORPSE: u32 = 9;
-    pub const SHELL: u32 = 10;
-    pub const MISSILE: u32 = 11;
-    pub const NO_SHADOW: u32 = 12;
-    pub const GUN: u32 = 12;
-    pub const BULLET: u32 = 13;
-    pub const CHUNK: u32 = 14;
-    pub const SMOKE: u32 = 15;
-    pub const SPARK: u32 = 16;
-    pub const FLASH: u32 = 17;
-    pub const MARKER: u32 = 18;
+    pub const ENEMY: u32 = 0; // 3 kinds, 4 colors each, 4 steps each
+    pub const PLAYER: u32 = 48; // 8 directions, counterclockwise from the right
+    pub const PICKUP: u32 = 56; // gun, mortar, missile
+    pub const CENTERED: u32 = 59;
+    pub const CORPSE: u32 = 59; // 3 kinds, 4 colors each
+    pub const SHELL: u32 = 71;
+    pub const MISSILE: u32 = 72;
+    pub const NO_SHADOW: u32 = 73;
+    pub const BULLET: u32 = 73;
+    pub const SMOKE: u32 = 74;
+    pub const SPARK: u32 = 75;
+    pub const MARKER: u32 = 76;
     /// Copies of the pickups for the edge of the screen: centered, no shadow.
-    pub const ICON: u32 = 19;
+    pub const ICON: u32 = 77;
+    pub const SPLAT: u32 = 80; // 4 colors, 6 steps each
+    pub const EXPLOSION: u32 = 104; // 12 steps
 }
 
 /// x, height, y, size, angle, width scale, frame, flash.
@@ -124,6 +123,7 @@ pub fn fill(world: &World, view: View, show_player: bool, sprites: &mut Vec<Spri
         let seed = seed as f64;
         let facing = if x > 0.0 { -1.0 } else { 1.0 };
         let step = (time * 7.0 + seed * 97.0) as u64 % 4;
+        let cell = frame::ENEMY + alien_kind(seed) * 16 + alien_color(seed) * 4 + step as u32;
         let size = radius * (2.3 + seed * 0.5);
         // Tips backward, away from the player it was walking toward.
         let lean = tilt as f64 * (PI / 2.0) * facing;
@@ -132,18 +132,9 @@ pub fn fill(world: &World, view: View, show_player: bool, sprites: &mut Vec<Spri
             flash as f64 * 0.7
         } else {
             let t = seed * 7.3;
-            -0.3 * (t - (t as i32) as f64)
+            -0.2 * (t - (t as i32) as f64)
         };
-        list.add(
-            x,
-            0.0,
-            y,
-            size,
-            lean,
-            facing,
-            frame::ENEMY + step as u32,
-            shade,
-        );
+        list.add(x, 0.0, y, size, lean, facing, cell, shade);
     }
 
     // Thrown enemies: squeezing the width back and forth reads as a spin around
@@ -152,7 +143,7 @@ pub fn fill(world: &World, view: View, show_player: bool, sprites: &mut Vec<Spri
         if c.age == 0.0 {
             continue;
         }
-        let (age, spin) = (c.age as f64, c.spin as f64);
+        let (age, spin, seed) = (c.age as f64, c.spin as f64, c.seed as f64);
         list.add(
             c.x as f64 - px,
             c.z as f64 + 11.0,
@@ -160,7 +151,7 @@ pub fn fill(world: &World, view: View, show_player: bool, sprites: &mut Vec<Spri
             23.0,
             spin * age * 0.18,
             (spin * age).cos(),
-            frame::CORPSE,
+            frame::CORPSE + alien_kind(seed) * 4 + alien_color(seed),
             (0.7 - age * 5.0).max(0.0),
         );
     }
@@ -194,35 +185,15 @@ pub fn fill(world: &World, view: View, show_player: bool, sprites: &mut Vec<Spri
         } else {
             0.0
         };
-        let facing = if world.aim_x < px { -1.0 } else { 1.0 };
-        let step = if world.moving {
-            (time * 9.0) as u64 % 2
+        let bob = if world.moving {
+            1.0 + (time * 14.0).sin()
         } else {
-            0
+            0.0
         };
-        list.add(
-            0.0,
-            0.0,
-            0.0,
-            28.0,
-            0.0,
-            facing,
-            frame::PLAYER + step as u32,
-            flash,
-        );
+        // One picture per eighth of a turn, counted from the right.
         let aim = ((world.aim_y - py) * SIN).atan2(world.aim_x - px);
-        // Drawn just behind the body when aiming away from the camera.
-        let near = PLAYER_PULL + if aim.sin() > 0.2 { -0.5 } else { 0.5 };
-        list.add(
-            0.0,
-            MUZZLE_Z + near * SIN,
-            -near * COS,
-            30.0,
-            aim,
-            1.0,
-            frame::GUN,
-            0.0,
-        );
+        let turn = (js_round(aim * 4.0 / PI) as i32 + 8) as u32 % 8;
+        list.add(0.0, bob, 0.0, 38.0, 0.0, 1.0, frame::PLAYER + turn, flash);
     }
 
     // Shots
@@ -260,41 +231,32 @@ pub fn fill(world: &World, view: View, show_player: bool, sprites: &mut Vec<Spri
         );
     }
 
-    // Particles shrink away instead of fading, so nothing needs blending
+    // Splats play their frames. The rest shrinks away instead of fading, so
+    // nothing needs blending.
     for q in &world.particles {
         if q.life <= 0.0 {
             continue;
         }
-        let cell = match q.kind {
-            ParticleKind::Chunk => frame::CHUNK,
-            ParticleKind::Smoke => frame::SMOKE,
-            ParticleKind::Spark => frame::SPARK,
+        let left = q.life as f64 / q.max_life as f64;
+        let size = q.size as f64;
+        let shrunk = size * (left * 1.6).min(1.0);
+        let (cell, size) = match q.kind {
+            ParticleKind::Smoke => (frame::SMOKE, shrunk),
+            ParticleKind::Spark => (frame::SPARK, shrunk),
+            ParticleKind::Splat(color) => {
+                let step = (((1.0 - left) * 6.0) as u32).min(5);
+                (frame::SPLAT + color as u32 * 6 + step, size)
+            }
         };
-        let size = q.size as f64 * (q.life as f64 / q.max_life as f64 * 1.6).min(1.0);
-        list.add(
-            q.x as f64 - px,
-            q.z as f64,
-            q.y as f64 - py,
-            size,
-            0.0,
-            1.0,
-            cell,
-            0.0,
-        );
+        let (x, y) = (q.x as f64 - px, q.y as f64 - py);
+        list.add(x, q.z as f64, y, size, 0.0, 1.0, cell, 0.0);
     }
 
     for f in &world.flashes {
-        let t = f.age / FLASH_TIME;
-        let size = f.size
-            * if t < 0.25 {
-                0.6 + t * 1.6
-            } else {
-                (1.0 - t) * 1.33
-            };
+        let cell = frame::EXPLOSION + ((f.age / FLASH_TIME * 12.0) as u32).min(11);
         // Pulled toward the camera, so the crowd in front doesn't hide it.
         let (z, y) = (10.0 + 60.0 * SIN, f.y - py - 60.0 * COS);
-        let glow = if t < 0.15 { 0.8 } else { 0.0 };
-        list.add(f.x - px, z, y, size, 0.0, 1.0, frame::FLASH, glow);
+        list.add(f.x - px, z, y, f.size, 0.0, 1.0, cell, 0.0);
     }
 
     on_screen

@@ -1,5 +1,6 @@
 import "./rust.css";
 import type { BenchmarkReport } from "./results";
+import { playSounds, wakeOnInput } from "./sound";
 import { mountTuner } from "./tuner";
 import { anyChanged, loadSaved, toJson } from "./tuning-store";
 
@@ -26,9 +27,13 @@ export function mountRustVersion(
   const send = (message: object) => frame.contentWindow?.postMessage(message, location.origin);
   const sendTuning = () => send({ type: "slop-tuning", json: toJson(), changed: anyChanged() });
 
+  const listeners = new AbortController();
+  frame.addEventListener("load", () => wakeOnInput(frame.contentWindow!, listeners.signal));
+
   function receive({ source, origin, data }: MessageEvent) {
     if (source !== frame.contentWindow || origin !== location.origin) return;
     if (data?.type === "slop-ready") sendTuning();
+    if (data?.type === "slop-sounds") playSounds(data.counts);
     if (data?.type === "slop-benchmark") onBenchmark(data.result);
   }
   window.addEventListener("message", receive);
@@ -37,6 +42,7 @@ export function mountRustVersion(
 
   return () => {
     unmountTuner();
+    listeners.abort();
     window.removeEventListener("message", receive);
     frame.remove();
   };

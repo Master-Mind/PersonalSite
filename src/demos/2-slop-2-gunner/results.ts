@@ -18,7 +18,8 @@ export interface BenchmarkReport {
 
 export type Results = Partial<Record<Version, BenchmarkReport>>;
 
-const STORAGE_KEY = "2-slop-2-gunner-results";
+// Goes up when the game's drawing changes, because old times don't compare.
+const STORAGE_KEY = "2-slop-2-gunner-results-2";
 
 export function loadResults(): Results {
   try {

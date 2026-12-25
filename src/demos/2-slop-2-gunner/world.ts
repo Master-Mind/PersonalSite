@@ -15,6 +15,7 @@ import {
   type WeaponId,
 } from "./config";
 import { WrapGrid } from "./grid";
+import { SOUND } from "./sound";
 
 // All game rules live here, on a flat plane: x is screen right, y is "into"
 // the screen, and z (height) only matters for things in the air. Nothing in
@@ -79,12 +80,16 @@ export interface Flash {
   age: number;
 }
 
-export type ParticleKind = 0 | 1 | 2;
-export const CHUNK: ParticleKind = 0;
-export const SMOKE: ParticleKind = 1;
-export const SPARK: ParticleKind = 2;
+export const SMOKE = 0;
+export const SPARK = 1;
+/** The first of four, one per alien color. */
+export const SPLAT = 2;
 
-export const FLASH_TIME = 0.28;
+export const FLASH_TIME = 0.5;
+
+/** Kind (0 to 2, slow to fast) and color (0 to 3) of the alien with this seed. */
+export const alienKind = (seed: number) => Math.min(2, Math.floor(seed * 3));
+export const alienColor = (seed: number) => Math.floor(seed * 96) % 4;
 
 /** Small seeded generator, so benchmark runs start out the same way. */
 function mulberry32(seed: number) {
@@ -158,6 +163,7 @@ export class World {
   readonly cvy = new Float32Array(MAX_CORPSES);
   readonly cvz = new Float32Array(MAX_CORPSES);
   readonly cspin = new Float32Array(MAX_CORPSES);
+  readonly cseed = new Float32Array(MAX_CORPSES);
   readonly cage = new Float32Array(MAX_CORPSES);
 
   // Particles
@@ -184,6 +190,8 @@ export class World {
   time = 0;
   kills = 0;
   shake = 0;
+  /** How often each sound was due. Whoever plays them resets it. */
+  readonly heard = new Uint32Array(7);
 
   constructor(seed = 1, capacity = MAX_ENEMIES) {
     this.random = mulberry32(seed);
@@ -331,6 +339,7 @@ export class World {
   }
 
   private killed() {
+    this.heard[SOUND.death]++;
     this.kills++;
     this.deaths++;
   }
@@ -354,6 +363,7 @@ export class World {
         if (weapon === "gun") this.shootBullet();
         else if (weapon === "mortar") this.launchShell();
         else this.launchMissile();
+        this.heard[SOUND[weapon]]++;
         this.cooldown[weapon] += 1 / rate;
       }
     }
@@ -415,7 +425,9 @@ export class World {
         eflash[hit] = 1;
         if (ehp[hit] <= 0) {
           this.killed();
-          this.burst(this.ex[hit], this.ey[hit], CHUNK, 4, 70);
+          this.splat(this.ex[hit], this.ey[hit], 12, this.eseed[hit], 30);
+        } else {
+          this.heard[SOUND.hurt]++;
         }
       }
       if (hit !== -1 || blife[i] <= 0) {
@@ -547,7 +559,7 @@ export class World {
           ehp[i] -= damage;
           if (ehp[i] <= 0) {
             this.killed();
-            this.launchCorpse(ex[i], ey[i], dx, dy, d, blast);
+            this.launchCorpse(i, dx, dy, d, blast);
           } else {
             etilt[i] = Math.max(etilt[i], share);
             eflash[i] = 1;
@@ -556,7 +568,8 @@ export class World {
       }
     }
 
-    this.flashes.push({ x, y, size: blast.inner * 2.6, age: 0 });
+    this.heard[SOUND.explosion]++;
+    this.flashes.push({ x, y, size: blast.inner * 3, age: 0 });
     const puffs = 14;
     for (let k = 0; k < puffs; k++) {
       const angle = (k / puffs) * Math.PI * 2 + this.random() * 0.4;
@@ -573,11 +586,11 @@ export class World {
         18 + this.random() * 14,
       );
     }
-    this.burst(x, y, SPARK, 10, 220);
+    this.sparks(x, y, 10, 220);
     this.shake = Math.min(1, this.shake + 0.22);
   }
 
-  private launchCorpse(x: number, y: number, dx: number, dy: number, d: number, blast: Blast) {
+  private launchCorpse(enemy: number, dx: number, dy: number, d: number, blast: Blast) {
     const i = this.corpseSlot;
     this.corpseSlot = (i + 1) % MAX_CORPSES;
     this.corpses = Math.max(this.corpses, i + 1);
@@ -585,9 +598,10 @@ export class World {
     const force = 1 - (0.6 * d) / blast.outer;
     const angle = d > 1 ? Math.atan2(dy, dx) : r() * Math.PI * 2;
     const out = (70 + r() * 110) * force;
-    this.cx[i] = x;
-    this.cy[i] = y;
+    this.cx[i] = this.ex[enemy];
+    this.cy[i] = this.ey[enemy];
     this.cz[i] = 6;
+    this.cseed[i] = this.eseed[enemy];
     this.cvx[i] = Math.cos(angle) * out;
     this.cvy[i] = Math.sin(angle) * out;
     this.cvz[i] = (190 + r() * 190) * force;
@@ -607,7 +621,7 @@ export class World {
       cz[i] += cvz[i] * dt;
       if (cz[i] <= 0) {
         cage[i] = 0;
-        if (this.random() < 0.5) this.addParticle(CHUNK, cx[i], cy[i], 3, 0, 0, 60, 0.3, 6);
+        this.splat(cx[i], cy[i], 6, this.cseed[i], 26);
       }
     }
   }
@@ -615,7 +629,7 @@ export class World {
   // ---- Particles ---------------------------------------------------------
 
   private addParticle(
-    kind: ParticleKind,
+    kind: number,
     x: number,
     y: number,
     z: number,
@@ -640,13 +654,19 @@ export class World {
     this.qsize[i] = size;
   }
 
-  private burst(x: number, y: number, kind: ParticleKind, amount: number, speed: number) {
+  /** Bits of alien flying apart, in the color of the one with this seed. */
+  private splat(x: number, y: number, z: number, seed: number, size: number) {
+    this.addParticle(SPLAT + alienColor(seed), x, y, z, 0, 0, 0, 0.35, size);
+  }
+
+  /** Sparks flying in all directions. */
+  private sparks(x: number, y: number, amount: number, speed: number) {
     const r = this.random;
     for (let k = 0; k < amount; k++) {
       const angle = r() * Math.PI * 2;
       const s = speed * (0.4 + r() * 0.6);
       this.addParticle(
-        kind,
+        SPARK,
         x,
         y,
         10,
@@ -654,7 +674,7 @@ export class World {
         Math.sin(angle) * s,
         60 + r() * 120,
         0.3 + r() * 0.25,
-        kind === CHUNK ? 7 : 5,
+        5,
       );
     }
   }
@@ -671,7 +691,7 @@ export class World {
       if (qkind[i] === SMOKE) {
         qvx[i] *= drag;
         qvy[i] *= drag;
-      } else {
+      } else if (qkind[i] === SPARK) {
         qvz[i] -= GRAVITY * dt;
       }
     }
@@ -706,7 +726,8 @@ export class World {
       const dy = p.y - this.py;
       if (dx * dx + dy * dy < reach * reach) {
         this.level[p.kind]++;
-        this.burst(p.x, p.y, SPARK, 12, 120);
+        this.heard[SOUND.pickup]++;
+        this.sparks(p.x, p.y, 12, 120);
         return false;
       }
       // Drop ones left far behind so new ones can appear nearby.

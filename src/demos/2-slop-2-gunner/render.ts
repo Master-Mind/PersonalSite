@@ -11,8 +11,18 @@ import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
 import { Scene } from "@babylonjs/core/scene";
 import { ENEMY, MISSILE, type WeaponId } from "./config";
-import { CELL_PX, COLUMNS, drawSheet, FRAME, ROWS } from "./sprites";
-import { CHUNK, FLASH_TIME, MUZZLE_Z, SMOKE, type View, type World } from "./world";
+import { type Art, CELL_PX, COLUMNS, drawSheet, FRAME, GUTTER_PX, ROWS, SHEET } from "./sprites";
+import {
+  alienColor,
+  alienKind,
+  FLASH_TIME,
+  MUZZLE_Z,
+  SMOKE,
+  SPARK,
+  SPLAT,
+  type View,
+  type World,
+} from "./world";
 
 // The camera looks down at the true isometric angle and never turns. Instead
 // of yawing it 45 degrees, the ground tiles are drawn as diamonds: the picture
@@ -51,11 +61,13 @@ void main() {
   // has the same depth, so sprites sort cleanly by where they stand.
   vec3 world = vec3(inst0.x + p.x, inst0.y + p.y * ${COS.toFixed(6)}, inst0.z + p.y * ${SIN.toFixed(6)});
   // Moving toward the camera changes what is in front, not the screen position.
-  float isPlayer = step(${FRAME.player - 0.5}, frame) * step(frame, ${FRAME.player + 1.5});
+  float isPlayer = step(${FRAME.player - 0.5}, frame) * step(frame, ${FRAME.player + 7.5});
   world += vec3(0.0, ${SIN.toFixed(6)}, ${(-COS).toFixed(6)}) * ${PLAYER_PULL}.0 * isPlayer;
   gl_Position = viewProjection * vec4(world, 1.0);
   vec2 cell = vec2(mod(frame + 0.5, ${COLUMNS}.0) - 0.5, floor((frame + 0.5) / ${COLUMNS}.0));
-  vUV = vec2(cell.x + position.x + 0.5, ${ROWS}.0 - cell.y - 1.0 + position.y) / vec2(${COLUMNS}.0, ${ROWS}.0);
+  vec2 inside = vec2(position.x + 0.5, 1.0 - position.y) * ${CELL_PX}.0 + ${GUTTER_PX}.0;
+  vUV = (cell * ${CELL_PX + 2 * GUTTER_PX}.0 + inside) / vec2(${SHEET.width}.0, ${SHEET.height}.0);
+  vUV.y = 1.0 - vUV.y;
   vFlash = inst1.w;
 }`;
 
@@ -161,7 +173,10 @@ export class Renderer {
   private cssHeight = 0;
   private readonly calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  constructor(private readonly canvas: HTMLCanvasElement) {
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    art: Art,
+  ) {
     // No antialiasing: sprites and shadows are cut out pixel by pixel, which it
     // doesn't smooth, so it would only slow things down.
     this.engine = new Engine(canvas, false, {
@@ -184,12 +199,12 @@ export class Renderer {
 
     const sheet = new DynamicTexture(
       "sheet",
-      { width: COLUMNS * CELL_PX, height: ROWS * CELL_PX },
+      SHEET,
       scene,
       true,
       Texture.TRILINEAR_SAMPLINGMODE,
     );
-    drawSheet(sheet.getContext() as unknown as CanvasRenderingContext2D);
+    drawSheet(sheet.getContext() as unknown as CanvasRenderingContext2D, art);
     sheet.update();
 
     const material = (
@@ -398,17 +413,18 @@ export class Renderer {
       const facing = x > 0 ? -1 : 1;
       const step = Math.floor((time * 7 + seed * 97) % 4);
       const size = ENEMY.radius * (2.3 + seed * 0.5);
+      const frame = FRAME.enemy + alienKind(seed) * 16 + alienColor(seed) * 4 + step;
       // Tips backward, away from the player it was walking toward.
       const lean = tilt * (Math.PI / 2) * facing;
       // Slightly different shades keep a packed crowd readable.
-      const flash = eflash[i] > 0 ? eflash[i] * 0.7 : -0.3 * ((seed * 7.3) % 1);
-      this.add(x, 0, y, size, lean, facing, FRAME.enemy + step, flash);
+      const flash = eflash[i] > 0 ? eflash[i] * 0.7 : -0.2 * ((seed * 7.3) % 1);
+      this.add(x, 0, y, size, lean, facing, frame, flash);
     }
     this.enemiesOnScreen = onScreen;
 
     // Thrown enemies: squeezing the width back and forth reads as a spin
     // around the vertical axis, with a slower tumble on top.
-    const { cx, cy, cz, cage, cspin } = world;
+    const { cx, cy, cz, cage, cspin, cseed } = world;
     for (let i = 0; i < world.corpses; i++) {
       const age = cage[i];
       if (age === 0) continue;
@@ -419,7 +435,7 @@ export class Renderer {
         23,
         cspin[i] * age * 0.18,
         Math.cos(cspin[i] * age),
-        FRAME.corpse,
+        FRAME.corpse + alienKind(cseed[i]) * 4 + alienColor(cseed[i]),
         Math.max(0, 0.7 - age * 5),
       );
     }
@@ -439,13 +455,11 @@ export class Renderer {
     if (showPlayer) {
       const hurt = world.invuln > 0 && !world.invincible;
       const flash = hurt && Math.sin(world.invuln * 40) > 0 ? 0.75 : 0;
-      const facing = world.aimX < px ? -1 : 1;
-      const step = world.moving ? Math.floor(time * 9) % 2 : 0;
-      this.add(0, 0, 0, 28, 0, facing, FRAME.player + step, flash);
+      const bob = world.moving ? 1 + Math.sin(time * 14) : 0;
+      // One picture per eighth of a turn, counted from the right.
       const aim = Math.atan2((world.aimY - py) * SIN, world.aimX - px);
-      // Drawn just behind the body when aiming away from the camera.
-      const near = PLAYER_PULL + (Math.sin(aim) > 0.2 ? -0.5 : 0.5);
-      this.add(0, MUZZLE_Z + near * SIN, -near * COS, 30, aim, 1, FRAME.gun, 0);
+      const turn = (Math.round((aim * 4) / Math.PI) + 8) % 8;
+      this.add(0, bob, 0, 38, 0, 1, FRAME.player + turn, flash);
     }
 
     // Bullets
@@ -465,30 +479,24 @@ export class Renderer {
       this.add(m.x - px, m.z, m.y - py, 22, Math.atan2(vy, vx), 1, FRAME.missile, 0);
     }
 
-    // Particles shrink away instead of fading, so nothing needs blending
+    // Splats play their frames. The rest shrinks away instead of fading, so
+    // nothing needs blending.
     const { qx, qy, qz, qlife, qmax, qsize, qkind } = world;
     for (let i = 0; i < world.particles; i++) {
       if (qlife[i] <= 0) continue;
       const kind = qkind[i];
-      const frame = kind === CHUNK ? FRAME.chunk : kind === SMOKE ? FRAME.smoke : FRAME.spark;
-      const size = qsize[i] * Math.min(1, (qlife[i] / qmax[i]) * 1.6);
+      const left = qlife[i] / qmax[i];
+      let frame = kind === SMOKE ? FRAME.smoke : FRAME.spark;
+      let size = qsize[i];
+      if (kind > SPARK) frame = FRAME.splat + (kind - SPLAT) * 6 + Math.min(5, Math.floor((1 - left) * 6));
+      else size *= Math.min(1, left * 1.6);
       this.add(qx[i] - px, qz[i], qy[i] - py, size, 0, 1, frame, 0);
     }
 
     for (const f of world.flashes) {
-      const t = f.age / FLASH_TIME;
-      const size = f.size * (t < 0.25 ? 0.6 + t * 1.6 : (1 - t) * 1.33);
+      const frame = FRAME.explosion + Math.min(11, Math.floor((f.age / FLASH_TIME) * 12));
       // Pulled toward the camera, so the crowd in front doesn't hide it.
-      this.add(
-        f.x - px,
-        10 + 60 * SIN,
-        f.y - py - 60 * COS,
-        size,
-        0,
-        1,
-        FRAME.flash,
-        t < 0.15 ? 0.8 : 0,
-      );
+      this.add(f.x - px, 10 + 60 * SIN, f.y - py - 60 * COS, f.size, 0, 1, frame, 0);
     }
   }
 }

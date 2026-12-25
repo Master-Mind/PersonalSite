@@ -22,6 +22,9 @@ The first build compiles all of Bevy, which takes a while.
 
 ## Native
 
+The game reads its pictures from `public/assets`. Run `npm run assets:pull` in the
+repository root once to get them. Only the web version has sound.
+
 ```sh
 cargo run --release                             # the game
 cargo run --release -- --benchmark              # straight to the benchmark

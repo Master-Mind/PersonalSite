@@ -72,9 +72,13 @@ jobs:
         if: steps.source.outputs.build
         run: ./build-web.sh
 
+      # The game needs its pictures to start. Ones that are new in this push have
+      # to be uploaded by an earlier push.
       - name: Check that it starts
         if: steps.source.outputs.build
-        run: node check-web.mjs
+        run: |
+          node ../../scripts/assets.mjs pull --lenient
+          node check-web.mjs
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.source.outputs.build

@@ -72,6 +72,12 @@ mod web {
         pub fn best_wave() -> u32;
         #[wasm_bindgen(js_name = saveBestWave)]
         pub fn save_best_wave(wave: u32);
+        /// A picture from public/assets/2-slop-2-gunner, which the page has
+        /// downloaded before starting the game.
+        pub fn picture(name: &str) -> Vec<u8>;
+        /// How often each sound was due this frame.
+        #[wasm_bindgen(js_name = playSounds)]
+        pub fn play_sounds(counts: &[u32]);
         #[wasm_bindgen(js_name = reducedMotion)]
         pub fn reduced_motion() -> bool;
         #[wasm_bindgen(js_name = benchmarkDone)]
@@ -116,6 +122,19 @@ mod desktop {
     pub fn save_best_wave(wave: u32) {
         BEST_WAVE.store(wave, Relaxed);
     }
+    pub fn picture(name: &str) -> Vec<u8> {
+        let folder = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../public/assets/2-slop-2-gunner/"
+        );
+        std::fs::read(format!("{folder}{name}")).unwrap_or_else(|error| {
+            eprintln!("Can't read {name}: {error}");
+            eprintln!("Run `npm run assets:pull` in the repository root first.");
+            std::process::exit(1);
+        })
+    }
+    /// Only the web version has sound.
+    pub fn play_sounds(_counts: &[u32]) {}
     pub fn reduced_motion() -> bool {
         false
     }

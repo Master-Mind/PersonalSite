@@ -4,6 +4,8 @@ import "./hud.css";
 import { Benchmark, FpsMeter, Waves, type BenchmarkResult } from "./modes";
 import { Renderer } from "./render";
 import type { BenchmarkReport } from "./results";
+import { playSounds, wakeOnInput } from "./sound";
+import type { Art } from "./sprites";
 import { mountTuner } from "./tuner";
 import { anyChanged, loadSaved } from "./tuning-store";
 import { World, type Input } from "./world";
@@ -52,13 +54,14 @@ export function mountTwoSlopTwoGunner(
   host: HTMLElement,
   panelHost: HTMLElement,
   onBenchmark: (report: BenchmarkReport) => void,
+  art: Art,
 ): () => void {
   loadSaved();
   const root = el("div", "s2g", host);
   const canvas = el("canvas", "s2g-canvas", root);
   let renderer: Renderer;
   try {
-    renderer = new Renderer(canvas);
+    renderer = new Renderer(canvas, art);
   } catch (error) {
     root.remove();
     throw error;
@@ -308,6 +311,9 @@ export function mountTwoSlopTwoGunner(
       }
       if (screen === "playing") {
         world.step(dt, move, view);
+        // Benchmarks stay silent, so sound can't affect the result.
+        if (!benchmark) playSounds(world.heard);
+        world.heard.fill(0);
         stepMs += (performance.now() - now - stepMs) * 0.1;
         if (world.hp <= 0) gameOver();
       }
@@ -343,6 +349,8 @@ export function mountTwoSlopTwoGunner(
   // ---- Events ------------------------------------------------------------
   const listeners = new AbortController();
   const { signal } = listeners;
+  wakeOnInput(root, signal);
+  wakeOnInput(host, signal);
 
   function track(e: PointerEvent) {
     const box = canvas.getBoundingClientRect();

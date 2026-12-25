@@ -17,13 +17,17 @@ struct Frame {
 // The camera's pitch.
 const SIN = 0.57735026919;
 const COS = 0.81649658093;
-const COLUMNS = 8.0;
-const ROWS = 4.0;
+const COLUMNS = 16.0;
+// In pixels, from sheet.rs: the part of a cell to draw, the space around it and
+// the size of the whole sheet.
+const CELL = 96.0;
+const GUTTER = 4.0;
+const SHEET = vec2(1664.0, 832.0);
 
 // Special cells of the sheet, from sprites.rs.
-const PLAYER = 4.0;
-const CENTERED = 9.0;
-const NO_SHADOW = 12.0;
+const PLAYER = 48.0;
+const CENTERED = 59.0;
+const NO_SHADOW = 73.0;
 
 struct Sprite {
     // x, height, y, size
@@ -70,14 +74,15 @@ fn sprite_vertex(@builtin(vertex_index) index: u32, sprite: Sprite) -> SpriteVer
     // has the same depth, so sprites sort cleanly by where they stand.
     var world = sprite.place.xyz + vec3(p.x, p.y * COS, p.y * SIN);
     // Moving toward the camera changes what is in front, not the screen position.
-    let is_player = step(PLAYER - 0.5, cell) * step(cell, PLAYER + 1.5);
+    let is_player = step(PLAYER - 0.5, cell) * step(cell, PLAYER + 7.5);
     world += vec3(0.0, SIN, -COS) * frame.player_pull * is_player;
 
     var out: SpriteVertex;
     out.position = project(world);
     let row = floor((cell + 0.5) / COLUMNS);
     let column = cell - row * COLUMNS;
-    out.uv = vec2(column + at.x + 0.5, row + 1.0 - at.y) / vec2(COLUMNS, ROWS);
+    let inside = vec2(at.x + 0.5, 1.0 - at.y) * CELL + GUTTER;
+    out.uv = (vec2(column, row) * (CELL + 2.0 * GUTTER) + inside) / SHEET;
     let flash = sprite.look.w;
     let white = max(flash, 0.0);
     out.tint = vec2(pow(1.0 + min(flash, 0.0), 2.2), white * white);

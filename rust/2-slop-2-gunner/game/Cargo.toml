@@ -11,6 +11,7 @@ path = "src/main.rs"
 
 [dependencies]
 slop-rules = { path = "../rules" }
+png = "0.18"
 bytemuck = { version = "1", features = ["derive"] }
 tiny-skia = { version = "0.11", default-features = false, features = ["std"] }
 

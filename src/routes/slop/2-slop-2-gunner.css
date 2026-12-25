@@ -1,8 +1,17 @@
+.game-options,
 .versions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.25rem;
+}
+
+.game-options {
+  justify-content: space-between;
   margin: 0 0 0.75rem;
+}
+
+.versions {
+  margin: 0;
   padding: 0;
   border: 0;
 }
@@ -14,14 +23,14 @@
   color: var(--text-muted);
 }
 
-.versions label {
+.game-options label {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   cursor: pointer;
 }
 
-.versions input {
+.game-options input {
   margin: 0;
   accent-color: var(--accent);
 }
@@ -66,4 +75,14 @@
   max-width: none;
   font-size: 0.9rem;
   color: var(--text-muted);
+}
+
+.credits {
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.credits li::first-letter {
+  text-transform: uppercase;
 }
