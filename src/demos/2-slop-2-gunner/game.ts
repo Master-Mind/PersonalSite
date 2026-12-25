@@ -347,8 +347,7 @@ export function mountTwoSlopTwoGunner(
         : `Wave ${waves.wave}   ${whole(world.count)} enemies   ${whole(world.kills)} kills   ${rate} FPS`,
     );
     healthFill.style.width = `${Math.min(1, world.hp / PLAYER.hp) * 100}%`;
-    const end = FRAME_RATE.fail > 0 ? ` Game over below ${FRAME_RATE.fail} FPS.` : "";
-    setText(warning, slow ? `Low frame rate.${end}` : "");
+    setText(warning, slow ? "!FRAME RATE CRITICAL! KILL MORE ENEMIES!" : "");
     setText(
       weapons,
       WEAPONS.filter(w => world.level[w] > 0)

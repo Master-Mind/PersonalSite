@@ -363,11 +363,8 @@ impl Game {
         let share = (self.world.hp / self.tuning.player.hp).min(1.0) as f32;
         hud.warning = String::new();
         if self.slow {
-            hud.warning.push_str("Low frame rate.");
-            let limit = self.tuning.frame_rate.fail;
-            if limit > 0.0 {
-                hud.warning += &format!(" Game over below {limit} FPS.");
-            }
+            hud.warning
+                .push_str("!FRAME RATE CRITICAL! KILL MORE ENEMIES!");
         }
         hud.health = (self.mode == Mode::Waves).then_some(share);
         hud.weapons = Weapon::ALL
