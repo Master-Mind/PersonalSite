@@ -168,14 +168,14 @@
     "source": "https://opengameart.org/content/robot-sprites"
   },
   "2-slop-2-gunner/rust/game.js": {
-    "sha256": "a9a508bdf9101a1589c8de676f23b288e99dcf6771db7b599a060c20721a7fed",
-    "size": 103810,
-    "build": "f20a59bb991bfa85"
+    "sha256": "afa84a185d75308cb6d96ff3e70c9e545930a102b35b6a0f850b40db5c1224d0",
+    "size": 104582,
+    "build": "193de36a3087b5d6"
   },
   "2-slop-2-gunner/rust/game_bg.wasm": {
-    "sha256": "000b01c28675f710b557c5ec4c48b5fece8e2d98e2645b2646434d64c06a68eb",
-    "size": 22524957,
-    "build": "f20a59bb991bfa85"
+    "sha256": "b28f0616d2833d909a510bc8544dc7f001ab68cfde634011cd5f204bae54560d",
+    "size": 22615696,
+    "build": "193de36a3087b5d6"
   },
   "2-slop-2-gunner/sounds/death.ogg": {
     "sha256": "3205e84c18ab40eabdb70fa8a779489b666f1e452e3815b3c2b3b71fb418d006",
