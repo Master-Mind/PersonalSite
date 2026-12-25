@@ -63,6 +63,7 @@ function wasmRun(wasm, seed, mode) {
       px: wasm.run_px(run),
       py: wasm.run_py(run),
       levels: [0, 1, 2].map(w => wasm.run_level(run, w)).join(),
+      heard: [0, 1, 2, 3, 4, 5, 6].map(s => wasm.run_heard(run, s)).join(),
     }),
     enemyX: () => new Float32Array(wasm.memory.buffer, wasm.run_enemy_x(run), wasm.run_count(run)),
     sprites: () =>
@@ -72,13 +73,14 @@ function wasmRun(wasm, seed, mode) {
 
 // ---- Check ---------------------------------------------------------------
 
-const jsState = ({ count, kills, hp, px, py, level }) => ({
+const jsState = ({ count, kills, hp, px, py, level, heard }) => ({
   count,
   kills,
   hp,
   px,
   py,
   levels: Object.values(level).join(),
+  heard: heard.join(),
 });
 
 function firstDifference(a, b) {

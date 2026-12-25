@@ -65,7 +65,19 @@
       See the README there.
     -->
     <script type="module">
-      const GAME = "/assets/2-slop-2-gunner/rust";
+      const ASSETS = "/assets/2-slop-2-gunner";
+      const GAME = `${ASSETS}/rust`;
+      // The game asks for these by name while it starts. See game/src/sheet.rs.
+      const PICTURES = [
+        "robot.png",
+        "explosion.png",
+        ...["gun", "mortar", "missile"].map(name => `pickups/${name}.png`),
+        ...["g", "p", "r", "y"].flatMap(color => [
+          ...[1, 2, 3].map(kind => `aliens/alien${kind}_${color}.png`),
+          `aliens/splat_${color}.png`,
+        ]),
+      ];
+      const pictures = new Map();
       const status = document.getElementById("status");
       const canvas = document.getElementById("game");
       const BEST_KEY = "2-slop-2-gunner-best-wave";
@@ -100,11 +112,20 @@
           }
         },
         reducedMotion: () => calm,
+        picture: name => pictures.get(name),
+        // The page plays them, so both versions share a player and a switch.
+        playSounds: counts => tellPage({ type: "slop-sounds", counts: [...counts] }),
         benchmarkDone(total, onScreen, rulesMs, drawingMs, width, height, tuned) {
           const result = { total, onScreen, rulesMs, drawingMs, width, height, tuned };
           tellPage({ type: "slop-benchmark", result });
         },
       };
+
+      async function loadPicture(name) {
+        const response = await fetch(`${ASSETS}/${name}`);
+        if (!response.ok) throw new Error(`Download of ${name} failed (${response.status})`);
+        pictures.set(name, new Uint8Array(await response.arrayBuffer()));
+      }
 
       /** The compiled game, showing progress while it downloads. */
       async function download() {
@@ -128,7 +149,11 @@
         if (!document.createElement("canvas").getContext("webgl2")) {
           throw new Error("WebGL is unavailable");
         }
-        const [game, bytes] = await Promise.all([import(`${GAME}/game.js`), download()]);
+        const [game, bytes] = await Promise.all([
+          import(`${GAME}/game.js`),
+          download(),
+          ...PICTURES.map(loadPicture),
+        ]);
         try {
           await game.default({ module_or_path: bytes });
         } catch (error) {

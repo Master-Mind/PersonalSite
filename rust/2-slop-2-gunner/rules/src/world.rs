@@ -12,7 +12,17 @@ const MAX_PARTICLES: usize = 6000;
 const GRAVITY: f64 = 620.0;
 /// Height that shots leave the gun at.
 pub const MUZZLE_Z: f64 = 10.0;
-pub const FLASH_TIME: f64 = 0.28;
+pub const FLASH_TIME: f64 = 0.5;
+
+/// Kind (0 to 2, slow to fast) and color (0 to 3) of the alien with this seed.
+#[inline(always)]
+pub fn alien_kind(seed: f64) -> u32 {
+    ((seed * 3.0) as u32).min(2)
+}
+#[inline(always)]
+pub fn alien_color(seed: f64) -> u32 {
+    (seed * 96.0) as u32 % 4
+}
 
 #[derive(Clone, Copy, Debug)]
 pub struct View {
@@ -90,10 +100,21 @@ pub struct Flash {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum ParticleKind {
     #[default]
-    Chunk,
     Smoke,
     Spark,
+    /// Bits of an alien of this color.
+    Splat(u8),
 }
+
+/// What `World::heard` counts. The weapons come first, in the order of `Weapon`.
+#[derive(Clone, Copy)]
+pub enum Sound {
+    Explosion = 3,
+    Hurt,
+    Death,
+    Pickup,
+}
+pub const SOUNDS: usize = 7;
 
 /// Small seeded generator (mulberry32), so benchmark runs start out the same way.
 pub struct Random(u32);
@@ -139,6 +160,7 @@ pub struct Corpse {
     vy: f32,
     vz: f32,
     pub spin: f32,
+    pub seed: f32,
     /// 0 marks an empty slot.
     pub age: f32,
 }
@@ -207,6 +229,8 @@ pub struct World {
 
     pub time: f64,
     pub kills: u32,
+    /// How often each `Sound` was due. Whoever plays them resets it.
+    pub heard: [u32; SOUNDS],
     pub shake: f64,
 }
 
@@ -266,6 +290,7 @@ impl World {
             pickups_spawned: 0,
             time: 0.0,
             kills: 0,
+            heard: [0; SOUNDS],
             shake: 0.0,
             tuning,
         }
@@ -462,6 +487,7 @@ impl World {
     }
 
     fn killed(&mut self) {
+        self.heard[Sound::Death as usize] += 1;
         self.kills += 1;
         self.deaths += 1;
     }
@@ -495,6 +521,7 @@ impl World {
                     Weapon::Mortar => self.launch_shell(),
                     Weapon::Missile => self.launch_missile(),
                 }
+                self.heard[w] += 1;
                 self.cooldown[w] += 1.0 / rate;
             }
         }
@@ -562,8 +589,10 @@ impl World {
                 self.eflash[hit] = 1.0;
                 if self.ehp[hit] <= 0.0 {
                     self.killed();
-                    let (x, y) = (self.ex[hit] as f64, self.ey[hit] as f64);
-                    self.burst(x, y, ParticleKind::Chunk, 4, 70.0);
+                    let at = [self.ex[hit] as f64, self.ey[hit] as f64, 12.0];
+                    self.splat(at, self.eseed[hit], 30.0);
+                } else {
+                    self.heard[Sound::Hurt as usize] += 1;
                 }
             }
             let b = &mut self.bullets;
@@ -750,10 +779,11 @@ impl World {
             }
         }
 
+        self.heard[Sound::Explosion as usize] += 1;
         self.flashes.push(Flash {
             x,
             y,
-            size: blast.inner * 2.6,
+            size: blast.inner * 3.0,
             age: 0.0,
         });
         let puffs = 14;
@@ -772,7 +802,7 @@ impl World {
                 size,
             );
         }
-        self.burst(x, y, ParticleKind::Spark, 10, 220.0);
+        self.sparks(x, y, 10, 220.0);
         self.shake = (self.shake + 0.22).min(1.0);
     }
 
@@ -795,6 +825,7 @@ impl World {
             vy: (angle.sin() * out) as f32,
             vz: rise as f32,
             spin: (direction * (9.0 + r.roll() * 12.0)) as f32,
+            seed: self.eseed[enemy],
             age: 1e-3,
         };
         pool_insert(
@@ -818,10 +849,9 @@ impl World {
             c.z = (c.z as f64 + c.vz as f64 * dt) as f32;
             if c.z <= 0.0 {
                 c.age = 0.0;
-                let at = [c.x as f64, c.y as f64, 3.0];
-                if self.random.roll() < 0.5 {
-                    self.add_particle(ParticleKind::Chunk, at, [0.0, 0.0, 60.0], 0.3, 6.0);
-                }
+                let at = [c.x as f64, c.y as f64, 6.0];
+                let seed = c.seed;
+                self.splat(at, seed, 26.0);
             }
         }
     }
@@ -856,19 +886,21 @@ impl World {
         );
     }
 
-    fn burst(&mut self, x: f64, y: f64, kind: ParticleKind, amount: u32, speed: f64) {
-        let size = if kind == ParticleKind::Chunk {
-            7.0
-        } else {
-            5.0
-        };
+    /// Bits of alien flying apart, in the color of the one with this seed.
+    fn splat(&mut self, at: [f64; 3], seed: f32, size: f64) {
+        let kind = ParticleKind::Splat(alien_color(seed as f64) as u8);
+        self.add_particle(kind, at, [0.0; 3], 0.35, size);
+    }
+
+    /// Sparks flying in all directions.
+    fn sparks(&mut self, x: f64, y: f64, amount: u32, speed: f64) {
         for _ in 0..amount {
             let angle = self.random.roll() * PI * 2.0;
             let s = speed * (0.4 + self.random.roll() * 0.6);
             let rise = 60.0 + self.random.roll() * 120.0;
             let life = 0.3 + self.random.roll() * 0.25;
             let velocity = [angle.cos() * s, angle.sin() * s, rise];
-            self.add_particle(kind, [x, y, 10.0], velocity, life, size);
+            self.add_particle(ParticleKind::Spark, [x, y, 10.0], velocity, life, 5.0);
         }
     }
 
@@ -885,7 +917,7 @@ impl World {
             if q.kind == ParticleKind::Smoke {
                 q.vx = (q.vx as f64 * drag) as f32;
                 q.vy = (q.vy as f64 * drag) as f32;
-            } else {
+            } else if q.kind == ParticleKind::Spark {
                 q.vz = (q.vz as f64 - GRAVITY * dt) as f32;
             }
         }
@@ -929,7 +961,8 @@ impl World {
             let dy = p.y - self.py;
             if dx * dx + dy * dy < reach * reach {
                 self.level[p.kind as usize] += 1;
-                self.burst(p.x, p.y, ParticleKind::Spark, 12, 120.0);
+                self.heard[Sound::Pickup as usize] += 1;
+                self.sparks(p.x, p.y, 12, 120.0);
                 return false;
             }
             // Drop ones left far behind so new ones can appear nearby.

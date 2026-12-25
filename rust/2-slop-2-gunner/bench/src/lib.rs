@@ -108,6 +108,7 @@ export! {
     run_px(run) -> f64 { run.world.px }
     run_py(run) -> f64 { run.world.py }
     run_level(run, weapon: u32) -> u32 { run.world.level[weapon as usize] }
+    run_heard(run, sound: u32) -> u32 { run.world.heard[sound as usize] }
     run_enemy_x(run) -> *const f32 { run.world.enemy_x().as_ptr() }
     run_sprites(run) -> *const Sprite { run.sprites().as_ptr() }
     run_sprite_count(run) -> u32 { run.sprites().len() as u32 }

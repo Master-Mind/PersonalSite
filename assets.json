@@ -1,12 +1,236 @@
 {
+  "2-slop-2-gunner/aliens/alien1_g.png": {
+    "sha256": "c97a8c698b95a2d6c6424a29a7cfec7f662f2f4e8fcef9dbcde568a28a89b5e8",
+    "size": 2559,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/alien1_p.png": {
+    "sha256": "cc52ecb435eeebdf9f763c0568332b970024efe73d8d84975f3880211b6d4072",
+    "size": 2613,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/alien1_r.png": {
+    "sha256": "35f3ca720f25a84273731f7ba7a5c7a3021676130423a438b33ee34f17f8cdff",
+    "size": 2535,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/alien1_y.png": {
+    "sha256": "60e6e6717a41e0ebe4bab6da0ad76c48c00f5573032325f58e7c3cddd8af95e4",
+    "size": 2544,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/alien2_g.png": {
+    "sha256": "2188868d4e2d4b11c23be8f6f792323961af7bdb93d97d1e2e6142edfe9ca22e",
+    "size": 2136,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/alien2_p.png": {
+    "sha256": "24311d22197d15cf2f8d3608673e4f664a176ce3755806ecd5e48ce3eaa0dde7",
+    "size": 2196,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/alien2_r.png": {
+    "sha256": "a27ef4b4c760a815213d8870f4a216a6809441a0796c07faaf05998ecbc28176",
+    "size": 2229,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/alien2_y.png": {
+    "sha256": "b6e806134d9ce988060417f87c93de1f40ec0dfa916c5ba2424e77a089541e90",
+    "size": 2172,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/alien3_g.png": {
+    "sha256": "c0182cb18b0c4981dc56b9affb472d1f12c19de6947dbb447aa6ff6fb514a2e1",
+    "size": 1365,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/alien3_p.png": {
+    "sha256": "fdbabb8ffa6fa969714292f158b0b5566d0900bab97a6ab4d353b03ae0ebf2b2",
+    "size": 1368,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/alien3_r.png": {
+    "sha256": "865032bc64ad9193b29032a26e8927eca9815063f80a01945cb2e1c588699ece",
+    "size": 1404,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/alien3_y.png": {
+    "sha256": "c646136f6fdcb88cc7915a48eae63287498d7bac0529c8697cf29fd8e374c760",
+    "size": 1383,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/splat_g.png": {
+    "sha256": "3b29cca78a96894b63db1a4d9eb365fb1a31db54dcac9c425072cad7c11431d1",
+    "size": 1026,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/splat_p.png": {
+    "sha256": "c0a1bd4d86c5d3302ee174658e5a0755ce2f0a6fc5ed00df1f053f489d3a2e26",
+    "size": 1041,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/splat_r.png": {
+    "sha256": "1494495f9f4a0667373e941a4a4491025cb81eb6e1f74b9900f6da75d0596871",
+    "size": 1011,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/aliens/splat_y.png": {
+    "sha256": "74c3ff150b712a5a14c39e0cb5022df5df64e299c7b33ef5f8201607321066ec",
+    "size": 1026,
+    "link": "https://opengameart.org/sites/default/files/Alien%20Sprites.zip",
+    "license": "CC0-1.0",
+    "author": "The_Scientist___",
+    "source": "https://opengameart.org/content/alien-set"
+  },
+  "2-slop-2-gunner/explosion.png": {
+    "sha256": "12999fc504599d2675107ebeb55cc856f5ae17a25566e3aa17d41c33a0c5fad9",
+    "size": 7749,
+    "link": "https://raw.githubusercontent.com/cxong/cdogs-sdl/3b0d8f52bbd8d5942a8a48d21349c36174399d4b/graphics/chars/explosion_96x96.png",
+    "license": "CC-BY-3.0",
+    "author": "JROB774",
+    "source": "https://opengameart.org/content/pixel-explosion-12-frames"
+  },
+  "2-slop-2-gunner/pickups/gun.png": {
+    "sha256": "7d6df8bd3bce802b8861d467956488d2524ed3f34c07eb026c2eb15bccb9c066",
+    "size": 432,
+    "link": "https://raw.githubusercontent.com/cxong/cdogs-sdl/3b0d8f52bbd8d5942a8a48d21349c36174399d4b/graphics/machine_gun.png",
+    "license": "CC-BY-3.0",
+    "author": "AngryMeteor.com, adapted by C-Dogs SDL",
+    "source": "https://opengameart.org/content/140-military-icons-set-fixed"
+  },
+  "2-slop-2-gunner/pickups/missile.png": {
+    "sha256": "3d4dcf54c2513a0cf978f55accae100a51b3b2185c723598c5dfb3004b10a289",
+    "size": 408,
+    "link": "https://raw.githubusercontent.com/cxong/cdogs-sdl/3b0d8f52bbd8d5942a8a48d21349c36174399d4b/graphics/heatseeker.png",
+    "license": "CC-BY-3.0",
+    "author": "AngryMeteor.com, adapted by C-Dogs SDL",
+    "source": "https://opengameart.org/content/140-military-icons-set-fixed"
+  },
+  "2-slop-2-gunner/pickups/mortar.png": {
+    "sha256": "6858829e1909cbcf27ade0cc69bdd154c3d361d45d7fea5fa0ee93ec18bfef1f",
+    "size": 400,
+    "link": "https://raw.githubusercontent.com/cxong/cdogs-sdl/3b0d8f52bbd8d5942a8a48d21349c36174399d4b/graphics/launcher.png",
+    "license": "CC-BY-3.0",
+    "author": "AngryMeteor.com, adapted by C-Dogs SDL",
+    "source": "https://opengameart.org/content/140-military-icons-set-fixed"
+  },
+  "2-slop-2-gunner/robot.png": {
+    "sha256": "299b711acf7de711e57b4aae148a8d99fd720314027aa050a3ed60ce46ebd07b",
+    "size": 14825,
+    "link": "https://opengameart.org/sites/default/files/robot_sprites_-_robot_8_directions.png",
+    "license": "CC-BY-4.0",
+    "author": "Vircon32 (Carra)",
+    "source": "https://opengameart.org/content/robot-sprites"
+  },
   "2-slop-2-gunner/rust/game.js": {
-    "sha256": "a9a508bdf9101a1589c8de676f23b288e99dcf6771db7b599a060c20721a7fed",
-    "size": 103810,
-    "build": "f20a59bb991bfa85"
+    "sha256": "afa84a185d75308cb6d96ff3e70c9e545930a102b35b6a0f850b40db5c1224d0",
+    "size": 104582,
+    "build": "193de36a3087b5d6"
   },
   "2-slop-2-gunner/rust/game_bg.wasm": {
-    "sha256": "000b01c28675f710b557c5ec4c48b5fece8e2d98e2645b2646434d64c06a68eb",
-    "size": 22524957,
-    "build": "f20a59bb991bfa85"
+    "sha256": "b28f0616d2833d909a510bc8544dc7f001ab68cfde634011cd5f204bae54560d",
+    "size": 22615696,
+    "build": "193de36a3087b5d6"
+  },
+  "2-slop-2-gunner/sounds/death.ogg": {
+    "sha256": "3205e84c18ab40eabdb70fa8a779489b666f1e452e3815b3c2b3b71fb418d006",
+    "size": 17737,
+    "link": "https://raw.githubusercontent.com/KenneyNL/Starter-Kit-FPS/185fd2326d74a5cf858cffc616f87cf9696f9cc0/sounds/enemy_destroy.ogg",
+    "license": "CC0-1.0",
+    "author": "Kenney",
+    "source": "https://github.com/KenneyNL/Starter-Kit-FPS"
+  },
+  "2-slop-2-gunner/sounds/explosion.ogg": {
+    "sha256": "74a426a87bb5ced4b7ee37aa3b42d4fc8c4ca5564d9a082c088f8183d1137703",
+    "size": 55411,
+    "link": "https://raw.githubusercontent.com/cxong/cdogs-sdl/3b0d8f52bbd8d5942a8a48d21349c36174399d4b/sounds/explosion/0.ogg",
+    "license": "CC0-1.0",
+    "author": "ReadeOnly, adapted by C-Dogs SDL",
+    "source": "https://freesound.org/people/ReadeOnly/sounds/186951/"
+  },
+  "2-slop-2-gunner/sounds/gun.ogg": {
+    "sha256": "cba57117005b2ebe355dc67c2c72f92ba390a24a89ef28facf23814779d0cb0d",
+    "size": 13024,
+    "link": "https://raw.githubusercontent.com/KenneyNL/Starter-Kit-FPS/185fd2326d74a5cf858cffc616f87cf9696f9cc0/sounds/blaster_repeater.ogg",
+    "license": "CC0-1.0",
+    "author": "Kenney",
+    "source": "https://github.com/KenneyNL/Starter-Kit-FPS"
+  },
+  "2-slop-2-gunner/sounds/hurt.ogg": {
+    "sha256": "59e4ed89a582a03e96086ce031ae30b46630d371fc02d2c566059bd4e0d1dab8",
+    "size": 6135,
+    "link": "https://raw.githubusercontent.com/KenneyNL/Starter-Kit-FPS/185fd2326d74a5cf858cffc616f87cf9696f9cc0/sounds/enemy_hurt.ogg",
+    "license": "CC0-1.0",
+    "author": "Kenney",
+    "source": "https://github.com/KenneyNL/Starter-Kit-FPS"
+  },
+  "2-slop-2-gunner/sounds/missile.wav": {
+    "sha256": "b2cee754263a9a49627c9db068747990231b6597bd6ec776dd8f1367b9642236",
+    "size": 99304,
+    "link": "https://raw.githubusercontent.com/cxong/cdogs-sdl/3b0d8f52bbd8d5942a8a48d21349c36174399d4b/sounds/rocket_launch.wav",
+    "license": "CC-BY-3.0",
+    "author": "Michel Baradari",
+    "source": "https://opengameart.org/content/4-projectile-launches"
+  },
+  "2-slop-2-gunner/sounds/mortar.ogg": {
+    "sha256": "a4733ad77f5f1e2acaf738b4091680a47b264610ba4f5083a8660415f28f614b",
+    "size": 6378,
+    "link": "https://raw.githubusercontent.com/cxong/cdogs-sdl/3b0d8f52bbd8d5942a8a48d21349c36174399d4b/sounds/launch.ogg",
+    "license": "CC0-1.0",
+    "author": "superfreq, adapted by C-Dogs SDL",
+    "source": "https://freesound.org/people/superfreq/sounds/191583/"
+  },
+  "2-slop-2-gunner/sounds/pickup.ogg": {
+    "sha256": "0b39e0f0d733cae3c44a838d67ab8c8510cf3b245016e398a7eb9ab13cda1449",
+    "size": 11694,
+    "link": "https://raw.githubusercontent.com/KenneyNL/Starter-Kit-FPS/185fd2326d74a5cf858cffc616f87cf9696f9cc0/sounds/weapon_change.ogg",
+    "license": "CC0-1.0",
+    "author": "Kenney",
+    "source": "https://github.com/KenneyNL/Starter-Kit-FPS"
   }
 }

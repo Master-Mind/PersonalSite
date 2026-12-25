@@ -16,6 +16,8 @@ export const PICKUP = tuning.pickups;
 export const GUN = tuning.gun;
 export const MORTAR = tuning.mortar;
 export const MISSILE = tuning.missile;
+/** Volumes in percent. */
+export const VOLUME = tuning.sounds;
 
 export type WeaponId = "gun" | "mortar" | "missile";
 export const WEAPONS: WeaponId[] = ["gun", "mortar", "missile"];

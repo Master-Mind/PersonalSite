@@ -499,6 +499,11 @@ fn frame(
         }
         if game.screen == Screen::Playing {
             game.world.step(dt, &input, view);
+            // Benchmarks stay silent, so sound can't affect the result.
+            let heard = std::mem::take(&mut game.world.heard);
+            if game.mode == Mode::Waves && heard.iter().any(|&n| n > 0) {
+                crate::outside::play_sounds(&heard);
+            }
             let ms = ms_since(now);
             timer.rules_ms = ms;
             game.rules_ms += (ms - game.rules_ms) * 0.1;
